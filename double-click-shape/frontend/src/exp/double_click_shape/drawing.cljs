@@ -6,9 +6,11 @@
 
 (ns exp.double-click-shape.drawing
   "Double click to create the last shape: remembers the type and size
-  of the last box drawn (rectangle, ellipse or board). It requires only
-  potok, because core's drawing namespace requires it."
+  of the last box drawn (rectangle, ellipse or board). Core's drawing
+  namespace requires this one, so it only names that namespace through
+  `:as-alias`, which loads nothing."
   (:require
+   [app.main.data.workspace.drawing.common :as-alias dwdc]
    [potok.v2.core :as ptk]))
 
 (def ^:private box-types
@@ -42,7 +44,7 @@
   it. Keeps core's event type, which the drawing flow waits for."
   [{:keys [next]}]
   (let [event (next)]
-    (ptk/reify :app.main.data.workspace.drawing.common/handle-finish-drawing
+    (ptk/reify ::dwdc/handle-finish-drawing
       ptk/UpdateEvent
       (update [_ state]
         (remember-last-shape state))
