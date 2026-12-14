@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.file-sort.sort-by"
+msgstr "Sort by"
+
+msgid "exp.file-sort.modified"
+msgstr "Last modified"
+
+msgid "exp.file-sort.name"
+msgstr "Name"
+
+msgid "exp.file-sort.created"
+msgstr "Date created"
+
+msgid "exp.file-sort.ascending"
+msgstr "Ascending order"
+
+msgid "exp.file-sort.descending"
+msgstr "Descending order"
