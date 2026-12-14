@@ -1,0 +1,20 @@
+id: double-click-shape
+name: Double click to create the last shape
+description: Double click on empty canvas to create another shape with the last tool you drew with.
+owner: kitchen
+hypothesis: People who draw many similar shapes draw faster when a double click repeats the last one.
+variants:
+  - id: default-size
+    name: Default size
+  - id: last-size
+    name: Last size drawn
+frontend:
+  entries:
+    workspace: exp.double-click-shape.viewport
+overrides:
+  - target: app.main.ui.workspace.viewport.actions/on-double-click
+    with: exp.double-click-shape.viewport/on-double-click
+    hash: "8be70f85a268d10431f4e3b6f8b3f7069893778717a36aabf6367d40e22356b6"
+  - target: app.main.data.workspace.drawing.common/handle-finish-drawing
+    with: exp.double-click-shape.drawing/handle-finish-drawing
+    hash: "c6b8dccfc2a7243ce9632a5c1585a9442796366f1ee4750c75e9e59d494bbaca"
