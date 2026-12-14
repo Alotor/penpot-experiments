@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.viewer-board-link.copy-link"
+msgstr "Copy link to this board"
+
+msgid "exp.viewer-board-link.copied"
+msgstr "Board link copied"
