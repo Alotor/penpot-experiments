@@ -1,0 +1,17 @@
+id: file-sort
+name: Sort files
+description: Sort the files of a project or of Drafts by last change, name or creation date.
+owner: kitchen
+hypothesis: People with many files in a project find the one they want faster when they can sort the list by name.
+variants:
+  - id: remember
+    name: Remember the order
+  - id: per-visit
+    name: Reset on each visit
+frontend:
+  entries:
+    dashboard: exp.file-sort.dashboard
+overrides:
+  - target: app.main.ui.dashboard.grid/grid*
+    with: exp.file-sort.dashboard/grid*
+    hash: "ad6114553cca72bf3946878b73d60f6e85381bf78ab791880af93b3c6672b302"
