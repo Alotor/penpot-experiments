@@ -7,8 +7,10 @@
 (ns exp.double-click-shape.viewport
   "Double click to create the last shape: a double click on empty
   space (the canvas, or a board's empty area) creates a shape with the
-  last box tool used, centered on the cursor. Variant `default-size` makes it 100 by 100, as a single click
-  with the tool would; `last-size` reuses the size last drawn."
+  last box tool used, centered on the cursor; a rectangle when nothing
+  was drawn yet. Variant `default-size` makes it 100 by 100, as a
+  single click with the tool would; `last-size` reuses the size last
+  drawn."
   (:require
    [app.common.files.helpers :as cfh]
    [app.common.types.shape.layout :as ctl]
@@ -22,6 +24,9 @@
   {})
 
 (def ^:private default-size 100)
+
+(def ^:private first-shape
+  {:type :rect :width default-size :height default-size})
 
 (defn- get-size
   [variant {:keys [width height]}]
@@ -64,10 +69,9 @@
 (defn- wrap-handler
   [core-handler variant hover hover-ids drawing-path? edition drawing-tool z? read-only?]
   (fn [event]
-    (let [last-shape (drawing/get-last-shape @st/state)
+    (let [last-shape (or (drawing/get-last-shape @st/state) first-shape)
           point      @ms/mouse-position]
-      (if (and (some? last-shape)
-               (some? point)
+      (if (and (some? point)
                (empty-space? hover hover-ids)
                (nil? edition)
                (nil? drawing-tool)
