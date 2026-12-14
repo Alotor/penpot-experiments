@@ -1,0 +1,15 @@
+id: viewer-board-link
+name: Viewer board link
+description: Adds a button to the viewer that copies a link to the board you are looking at.
+owner: kitchen
+hypothesis: People share boards from the viewer more when the link opens on the board they are looking at, not on the first one.
+variants:
+  - id: default
+    name: Default
+frontend:
+  entries:
+    viewer: exp.viewer-board-link.viewer
+overrides:
+  - target: app.main.ui.viewer.header/header-options
+    with: exp.viewer-board-link.viewer/header-options
+    hash: "ee7478fd7666f21f6685e561f24ab5bc0fe889638fcb7b2c5b4f063e3766179d"
