@@ -6,10 +6,13 @@
 
 (ns exp.double-click-shape.viewport
   "Double click to create the last shape: a double click on empty
-  canvas creates a shape with the last box tool used, centered on the
-  cursor. Variant `default-size` makes it 100 by 100, as a single click
+  space (the canvas, or a board's empty area) creates a shape with the
+  last box tool used, centered on the cursor. Variant `default-size` makes it 100 by 100, as a single click
   with the tool would; `last-size` reuses the size last drawn."
   (:require
+   [app.common.files.helpers :as cfh]
+   [app.common.types.shape.layout :as ctl]
+   [app.main.data.helpers :as dsh]
    [app.main.data.workspace.shapes :as dwsh]
    [app.main.store :as st]
    [app.main.streams :as ms]
@@ -25,6 +28,20 @@
   (if (= variant :last-size)
     [width height]
     [default-size default-size]))
+
+(defn- empty-space?
+  "True when the cursor is over nothing, or only over the empty area of
+  one board. Core handles the rest: shapes, nested boards and grid
+  layouts."
+  [hover hover-ids]
+  (let [objects (dsh/lookup-page-objects @st/state)
+        ids     @hover-ids]
+    (and (nil? @hover)
+         (<= (count ids) 1)
+         (every? (fn [id]
+                   (and (cfh/frame-shape? (get objects id))
+                        (not (ctl/grid-layout? objects id))))
+                 ids))))
 
 (defn- create-shape
   [variant last-shape point]
@@ -51,8 +68,7 @@
           point      @ms/mouse-position]
       (if (and (some? last-shape)
                (some? point)
-               (nil? @hover)
-               (empty? @hover-ids)
+               (empty-space? hover hover-ids)
                (nil? edition)
                (nil? drawing-tool)
                (not drawing-path?)
