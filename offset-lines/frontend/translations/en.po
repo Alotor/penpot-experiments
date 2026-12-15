@@ -1,0 +1,52 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.offset-lines.title"
+msgstr "Offset lines"
+
+msgid "exp.offset-lines.add"
+msgstr "Make offset lines"
+
+msgid "exp.offset-lines.remove"
+msgstr "Remove"
+
+msgid "exp.offset-lines.update"
+msgstr "Make again from the source"
+
+msgid "exp.offset-lines.update-hint"
+msgstr "Make the lines again after editing their hidden source"
+
+msgid "exp.offset-lines.no-source"
+msgstr "The source of these lines is gone."
+
+msgid "exp.offset-lines.copy"
+msgstr "A copy takes its offset lines from its main component."
+
+msgid "exp.offset-lines.count"
+msgstr "Lines"
+
+msgid "exp.offset-lines.spacing"
+msgstr "Spacing (px)"
+
+msgid "exp.offset-lines.width"
+msgstr "Width (px)"
+
+msgid "exp.offset-lines.inner-color"
+msgstr "Inner colour"
+
+msgid "exp.offset-lines.inner-opacity"
+msgstr "Inner opacity (%)"
+
+msgid "exp.offset-lines.outer-color"
+msgstr "Outer colour"
+
+msgid "exp.offset-lines.outer-opacity"
+msgstr "Outer opacity (%)"
+
+msgid "exp.offset-lines.stripes"
+msgstr "Dim every nth line"
+
+msgid "exp.offset-lines.stripe-dim"
+msgstr "Dim by (%)"

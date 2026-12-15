@@ -1,0 +1,20 @@
+id: offset-lines
+name: Offset lines
+description: Make bands of lines parallel to a path's outline, shading from one colour to another, as in a light painting or an engraving.
+owner: kitchen
+hypothesis: Designers who draw line-art effects by hand would use a generator that keeps the lines editable as one group.
+variants:
+  - id: default
+    name: Default
+common:
+  data: exp.offset-lines.data
+frontend:
+  entries:
+    workspace: exp.offset-lines.workspace
+overrides:
+  - target: app.main.ui.workspace.sidebar.options.shapes.path/options*
+    with: exp.offset-lines.workspace/path-options*
+    hash: "7f8e4c8a824dccdf81e09d9d39dfcc6c88c3d847b5b6028e7270d5af3721be85"
+  - target: app.main.ui.workspace.sidebar.options.shapes.group/options*
+    with: exp.offset-lines.workspace/group-options*
+    hash: "98b3e18dce599093c93db508da5b233ef122790eee94d6a611c634d6720e3d45"
