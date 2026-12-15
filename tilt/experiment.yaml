@@ -1,0 +1,39 @@
+id: tilt
+name: 3D tilt
+description: Turn a layer about its X and Y axes and bring it towards the viewer, seen with its board's perspective.
+owner: kitchen
+hypothesis: Designers who fake depth with skewed copies would rather turn the layer in space and keep it editable.
+variants:
+  - id: default
+    name: Default
+renders: true
+common:
+  data: exp.tilt.data
+wasm:
+  feeds:
+    - attr: exp.tilt/tilt
+      with: exp.tilt.wasm/feed-tilt
+    - attr: exp.tilt/perspective
+      with: exp.tilt.wasm/feed-perspective
+  opens:
+    - render.rs::ClipStack
+    - render.rs::debug
+    - render.rs::fills
+    - render.rs::shadows
+    - render.rs::strokes
+    - render.rs::RenderState::apply_clip_stack_to_surfaces
+    - render.rs::RenderState::combined_layer_blur
+    - render.rs::RenderState::frame_clip_layer_blur
+overrides:
+  - target: render.rs::RenderState::render_shape
+    with: crate::exp::tilt::render::render_shape
+    hash: "241b9c0566e70543e495514ef19dcb8dd83ec0d5a40524a8254aa10f228757af"
+  - target: render.rs::sort_z_index
+    with: crate::exp::tilt::sort_z_index
+    hash: "7563ed66a4ca3ab108cca56b57a49626c2a9ec7b22857b470478ae8d963562aa"
+  - target: shapes.rs::Shape::calculate_extrect_uncached
+    with: crate::exp::tilt::calculate_extrect_uncached
+    hash: "ad8294c62ce8c7d507ec4d0fe4204fd957433ab891f28d5b64d168d879bc9817"
+  - target: app.main.ui.workspace.sidebar.options.menus.layer/layer-menu*
+    with: exp.tilt.workspace/layer-menu*
+    hash: "130cbc9263f5e7b868956f6076e6b043c852699917c300ae17b27c817f4a1eb1"

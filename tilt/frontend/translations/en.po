@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.tilt.title"
+msgstr "3D tilt"
+
+msgid "exp.tilt.rotate-x"
+msgstr "Rotate X (°)"
+
+msgid "exp.tilt.rotate-y"
+msgstr "Rotate Y (°)"
+
+msgid "exp.tilt.z"
+msgstr "Depth (px)"
+
+msgid "exp.tilt.perspective"
+msgstr "Perspective (px)"
