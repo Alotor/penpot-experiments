@@ -43,8 +43,11 @@
   {::mf/private true}
   [{:keys [page frame layer size]}]
   (let [layer-ref (mf/use-ref nil)
-        vbox      (:vbox size)
-        scale     (/ (:width size) (:width vbox))
+        ;; `size` has the board's bounds (with room for shadows, blur and
+        ;; strokes) in px of the design, `:base-width` and `:y`, and on
+        ;; screen, `:width`: the zoom
+        scale     (/ (:width size) (:base-width size))
+        origin-y  (:y size)
         objects   (mf/with-memo [page layer]
                     (logic/get-layer-objects (:objects page) (:id layer)))
         page      (mf/with-memo [page objects] (assoc page :objects objects))
@@ -54,7 +57,7 @@
         edge      (:exp.sticky-layers/edge layer)
         offset    (* scale (or (:exp.sticky-layers/offset layer) 0))]
 
-    (mf/with-effect [edge offset scale board rect]
+    (mf/with-effect [edge offset scale origin-y board rect]
       (let [node     (mf/ref-val layer-ref)
             frame-id (volatile! nil)
             update   (fn []
@@ -62,14 +65,16 @@
                        (when-let [view (get-view)]
                          (let [board-rect (dom/get-bounding-rect (.-parentNode node))
                                view-rect  (dom/get-bounding-rect view)
-                               layer-top  (+ (:top board-rect) (* scale (- (:y rect) (:y board))))
+                               ;; The parent holds the bounds, not the board
+                               to-screen  #(+ (:top board-rect) (* scale (- % origin-y)))
+                               layer-top  (to-screen (:y rect))
                                shift      (logic/get-shift
                                            {:edge         edge
                                             :offset       offset
                                             :layer-top    layer-top
                                             :layer-bottom (+ layer-top (* scale (:height rect)))
-                                            :board-top    (:top board-rect)
-                                            :board-bottom (+ (:top board-rect) (* scale (:height board)))
+                                            :board-top    (to-screen (:y board))
+                                            :board-bottom (to-screen (+ (:y board) (:height board)))
                                             :view-top     (:top view-rect)
                                             :view-bottom  (+ (:top view-rect) (:height view-rect))})]
                            (set! (.. node -style -transform) (str "translateY(" shift "px)")))))
