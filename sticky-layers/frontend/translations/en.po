@@ -1,0 +1,25 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.sticky-layers.title"
+msgstr "Sticky when scrolling"
+
+msgid "exp.sticky-layers.edge"
+msgstr "Edge it sticks to in the viewer"
+
+msgid "exp.sticky-layers.none"
+msgstr "Doesn't stick"
+
+msgid "exp.sticky-layers.top"
+msgstr "Top"
+
+msgid "exp.sticky-layers.bottom"
+msgstr "Bottom"
+
+msgid "exp.sticky-layers.offset"
+msgstr "Distance from the edge (px)"
+
+msgid "exp.sticky-layers.mixed"
+msgstr "Mixed"

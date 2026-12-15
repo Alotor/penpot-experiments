@@ -1,0 +1,21 @@
+id: sticky-layers
+name: Sticky layers
+description: Make a layer stick to the top or bottom of the screen in the viewer once it scrolls there, as CSS position sticky does.
+owner: kitchen
+hypothesis: Prototypes of long pages feel closer to the real site when headers and bars can stick, not only stay fixed.
+variants:
+  - id: default
+    name: Default
+common:
+  data: exp.sticky-layers.data
+frontend:
+  entries:
+    workspace: exp.sticky-layers.workspace
+    viewer: exp.sticky-layers.viewer
+overrides:
+  - target: app.main.ui.workspace.sidebar.options.menus.constraints/constraints-menu*
+    with: exp.sticky-layers.workspace/constraints-menu*
+    hash: "b94e7139974b1aa9e66db55c395c97d89a44344253790a0052933caa757ff161"
+  - target: app.main.ui.viewer.interactions/viewport-svg*
+    with: exp.sticky-layers.viewer/viewport-svg*
+    hash: "d595ee1bb6d60547ea12ac7e31922bd9adbefefd7a576750e3a1e46f697b1f99"
