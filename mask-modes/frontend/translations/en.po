@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.mask-modes.title"
+msgstr "Mask"
+
+msgid "exp.mask-modes.alpha"
+msgstr "Alpha"
+
+msgid "exp.mask-modes.alpha-inverted"
+msgstr "Alpha inverted"
+
+msgid "exp.mask-modes.luma"
+msgstr "Luminance"
+
+msgid "exp.mask-modes.luma-inverted"
+msgstr "Luminance inverted"

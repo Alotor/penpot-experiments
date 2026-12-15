@@ -1,0 +1,40 @@
+id: mask-modes
+name: Mask modes
+description: Mask a group by the brightness of its mask, or keep what the mask leaves out.
+owner: kitchen
+hypothesis: Designers who build cut-outs and fades by hand would rather pick how a mask keeps what it covers.
+variants:
+  - id: default
+    name: Default
+renders: true
+common:
+  data: exp.mask-modes.data
+wasm:
+  feeds:
+    - attr: exp.mask-modes/mode
+      with: exp.mask-modes.wasm/feed-mode
+overrides:
+  - target: render.rs::RenderState::render_shape_enter
+    with: crate::exp::mask_modes::render_shape_enter
+    hash: "dc3f8b04cfa5f92e0f5ea160708ed5feffd07eff17a645a47e1362cb09799a48"
+  - target: shapes.rs::Shape::apply_children_bounds
+    with: crate::exp::mask_modes::apply_children_bounds
+    hash: "c75c189b6f7ba49a7ea90804d941e11062aec6b63ee3c0f9929415a817a6699a"
+  - target: shapes/modifiers.rs::calculate_masked_group_bounds
+    with: crate::exp::mask_modes::calculate_masked_group_bounds
+    hash: "e607fdea3b07c12429988133966bca855589cc813d1dd69aa0ad7f8a25059ce7"
+  - target: app.common.geom.shapes.transforms/update-mask-selrect
+    with: exp.mask-modes.geom/update-mask-selrect
+    hash: "3dcc6b67d94eb3d2881a567c3ef861288b4071484cb05e914dc0112bbaa9d9ca"
+  - target: app.common.geom.bounds-map/create-bounds
+    with: exp.mask-modes.geom/create-bounds
+    hash: "7a6e9698cc49e261d3a5685654205368347289de39ac9bbfb9bed97d45d502c5"
+  - target: app.common.files.indices/get-clip-parents
+    with: exp.mask-modes.geom/get-clip-parents
+    hash: "535b80fd3dea9a52eee12392910b3bddef6e45f501a5dcea75662a16925c0a38"
+  - target: app.common.geom.shapes.bounds/get-object-bounds
+    with: exp.mask-modes.geom/get-object-bounds
+    hash: "0fcd52ffe948d30d48302ebfffaa60d858cb9f9a1c2b0346d537a13704e29b0c"
+  - target: app.main.ui.workspace.sidebar.options.menus.measures/measures-menu*
+    with: exp.mask-modes.workspace/measures-menu*
+    hash: "48ecfce38a232ad2a06808831530173be531f0ad9f265566877c56ce2bb19f50"
