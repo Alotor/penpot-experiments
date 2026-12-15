@@ -1,0 +1,138 @@
+id: text-on-path
+name: Text on path
+description: Lay a text on a curve, or stretch it between a shape's edges.
+owner: kitchen
+hypothesis: Designers who place letters one by one along a curve would rather lay the text on it and keep it editable.
+variants:
+  - id: default
+    name: Default
+renders: true
+common:
+  data: exp.text-on-path.data
+wasm:
+  feeds:
+    - attr: exp.text-on-path/path
+      with: exp.text-on-path.wasm/feed-path
+  opens:
+    - shapes/text.rs::TextContent
+    - shapes/text.rs::TextContentLayout
+    - shapes/text.rs::direction_to_int
+    - shapes/text_paths.rs::TextPaths
+    - render/text_editor.rs::calculate_cursor_rect
+    - render/text_editor.rs::calculate_selection_rects
+    - wasm/paths.rs::get_path_upload_buffer
+    - wasm/paths.rs::RawSegmentData
+    - wasm/paths.rs::RawMoveCommand
+    - wasm/paths.rs::RawLineCommand
+    - wasm/paths.rs::RawCurveCommand
+    - shapes/text.rs::CachedExtrect
+    - shapes/text.rs::TrailingSpaceAnchors
+overrides:
+  - target: shapes.rs::Shape::apply_transform
+    with: crate::exp::text_on_path::apply_transform
+    hash: "b9f471c5f0312719a54f49f63af07ad9d321027688fcc95ac96b4787a868af9c"
+  - target: shapes.rs::Shape::clear_text
+    with: crate::exp::text_on_path::clear_text
+    hash: "113205de23cfa056f0963fd0d48ee31c82cd3583489d55086d9f6675f73ded24"
+  - target: shapes.rs::Shape::set_vertical_align
+    with: crate::exp::text_on_path::set_vertical_align
+    hash: "162642da91b2aa005db8486c49cc18e1808fa1bcda97559b8d9b39ed95d07cce"
+  - target: shapes/text.rs::build_paragraphs_from_paragraph_builders
+    with: crate::exp::text_on_path::layout::build_paragraphs_from_paragraph_builders
+    hash: "f6d78069ea316da18fd840abc2647f2cdf816010c027ac827b81e59474b28ba9"
+  - target: shapes/text.rs::TextContent::update_layout
+    with: crate::exp::text_on_path::layout::update_layout
+    hash: "01eeda4d907a9d311f7a8bcf193fb8ac0dea5eb765b19c21256b1b35d45aa134"
+  - target: shapes/text.rs::TextContent::get_height
+    with: crate::exp::text_on_path::layout::get_height
+    hash: "f35b1359745f8d233ae511e7450ac1cab093082d7f08109c572145d5a2a9ed56"
+  - target: shapes/text.rs::TextContent::intersect_position_in_text
+    with: crate::exp::text_on_path::layout::intersect_position_in_text
+    hash: "503fcbbf97f98425ebcd50ba689311b18577e118a2cf522e9a8b3844c18f6f9d"
+  - target: shapes/text.rs::TextContent::get_width
+    with: crate::exp::text_on_path::layout::get_width
+    hash: "c32370ad9c882f5008a2f8decfeb6f3877166cbff7e7ade389fbb2b2ec069aaa"
+  - target: shapes/text.rs::TextContent::paragraph_builders
+    with: crate::exp::text_on_path::layout::paragraph_builders
+    hash: "ed56aba1cd9dde166b06eba3dddcb30e34dfff22a3428f6e867f2d5860b625f6"
+  - target: shapes/text.rs::TextContent::bounds
+    with: crate::exp::text_on_path::layout::bounds
+    hash: "1176abceb01b032130411d1e9ad32f8e0292b1678abc5d1ffecdee7ee0c7370d"
+  - target: shapes/text.rs::TextContent::set_layout_from_result
+    with: crate::exp::text_on_path::layout::set_layout_from_result
+    hash: "588f65bd3928e4b315ff20adccf94c09809063429a942e2e5694336723aea54a"
+  - target: shapes/text.rs::TextContent::get_caret_position_from_shape_coords
+    with: crate::exp::text_on_path::layout::get_caret_position_from_shape_coords
+    hash: "5f2e0a7deaa1d90623b2bc8021f7edbf00a2af3a6116bd1cb7b5ff0784779118"
+  - target: shapes/text.rs::TextContent::compute_and_cache_extrect
+    with: crate::exp::text_on_path::layout::compute_and_cache_extrect
+    hash: "6cb8549c206abaeb2d4ac3a51ec7fbac06a27870d5f1cc434aa624f900b77148"
+  - target: shapes/text.rs::calculate_text_layout_data
+    with: crate::exp::text_on_path::layout::calculate_text_layout_data
+    hash: "00b1c846284d30bc0bd641e6c208c0b42a75f3a9c9b4ec557f747be882b04a80"
+  - target: render/text.rs::stroke_paragraph_builder_group_from_text
+    with: crate::exp::text_on_path::render::stroke_paragraph_builder_group_from_text
+    hash: "fe7d8798383b32d089433e67488b8d6f635892ce65675b0875adf6b4a3a207ba"
+  - target: render/text.rs::try_paint_from_layout_cache
+    with: crate::exp::text_on_path::render::try_paint_from_layout_cache
+    hash: "69e59868795498b361340e147a02cc8885db4d0adeb33e934ee4390bef303dd2"
+  - target: render/text.rs::overview_stand_in
+    with: crate::exp::text_on_path::render::overview_stand_in
+    hash: "10106dcaa440dbad6f2ce58f3c6b96e49131fc9ab15920e6fcc100e2e71fc816"
+  - target: render/text.rs::paint_text_with_emoji_overlay
+    with: crate::exp::text_on_path::render::paint_text_with_emoji_overlay
+    hash: "83edda1bbe22310d5fbdf72d2eece552e6b39db9835e830b3943f032cb84cf12"
+  - target: render/text.rs::render_emoji_overlay
+    with: crate::exp::text_on_path::render::render_emoji_overlay
+    hash: "609ccf981b240a74a81fc206820162629c5e9169520e2ff0d6e5ff403b141cf5"
+  - target: render/text_editor.rs::render_cursor
+    with: crate::exp::text_on_path::render::render_cursor
+    hash: "48dd66fa6baebecbac83e3b856a6ceaf438591182213d15821868eb8c90aa6d2"
+  - target: render/text_editor.rs::render_selection
+    with: crate::exp::text_on_path::render::render_selection
+    hash: "5f864d513b618fc83de2e0fc92dbad6c5f93de5650478f68b94f33dbeead05db"
+  - target: render/text_editor.rs::range_origin
+    with: crate::exp::text_on_path::render::range_origin
+    hash: "e580056287652417e7d18e892114c6d6b825e8b7c4116242db80fe8f724c4161"
+  - target: shapes/text_paths.rs::TextPaths::get_paths
+    with: crate::exp::text_on_path::export::get_paths
+    hash: "99114d0d89a12c159208e125d6f4192940390a1e2586ce60087aa0a01ebb526b"
+  - target: render/svg/text.rs::linked_image_fills_at_layer
+    with: crate::exp::text_on_path::export::linked_image_fills_at_layer
+    hash: "becce5e277c8b8bc4416845923bf3b5e041e0b5f5326a1e46c3211193ba3a1a4"
+  - target: app.common.geom.shapes.transforms/move
+    with: exp.text-on-path.geom/move
+    hash: "9d2695668b8d468856e16f031cf2e0a0009b36eb44f7496d0171c10b4fa0da1f"
+  - target: app.common.geom.shapes.transforms/apply-transform
+    with: exp.text-on-path.geom/apply-transform
+    hash: "dc273653e679fac0d4863cee21312ae16a7812a80eb34ad2229a9d7f0315ab63"
+  - target: app.main.data.workspace.path.changes/finalize-path-content
+    with: exp.text-on-path.path-edit/finalize-path-content
+    hash: "c15dfd975f1cdddfe3cfe77647fd1a8f45c183ecc17e4df1a8e1e477656b379c"
+  - target: app.main.data.workspace.path.edition/start-path-edit
+    with: exp.text-on-path.path-edit/start-path-edit
+    hash: "8de3b5afcf28229a09d77f446490a94628817d0747f93b3974406fb89e0ffdf8"
+  - target: app.main.data.workspace.wasm-text/resize-wasm-text
+    with: exp.text-on-path.text-resize/resize-wasm-text
+    hash: "5103078e53bd10c0dc87ceb681d120dbd12e97619a15e4aba9a1f9fe5f06122f"
+  - target: app.main.data.workspace.wasm-text/resize-wasm-text-debounce-commit
+    with: exp.text-on-path.text-resize/resize-wasm-text-debounce-commit
+    hash: "3a427ec0449f4fd41af50c083d06436a1455f82ff1cfa75464677c8d3faa350c"
+  - target: app.main.ui.workspace.sidebar.options.menus.text/text-menu*
+    with: exp.text-on-path.menu/text-menu*
+    hash: "315d29a5b0c786e0ee4d2b761c7eca104b8cdd6198d51c19fb3f82a9fc2fa586"
+  - target: app.main.ui.workspace.context-menu/context-menu-path*
+    with: exp.text-on-path.menu/context-menu-path*
+    hash: "e7f4bc07b772479396650c0a09417674f7cd3f77bdc83ea3021ff0d37daddf48"
+  - target: app.main.ui.workspace.viewport.drawarea/path-edit-shape
+    with: exp.text-on-path.viewport/path-edit-shape
+    hash: "9cd2b3cbc09a38f31805560d2643479b291e6c423807415640effcdba7f2a784"
+  - target: app.main.ui.workspace.viewport.drawarea/draw-area*
+    with: exp.text-on-path.viewport/draw-area*
+    hash: "3638f33520919b711e9d8b8254463d7c5387e8b1ca22241984a7f3ba230f58ea"
+  - target: app.main.ui.workspace.viewport.outline/shape-outlines*
+    with: exp.text-on-path.viewport/shape-outlines*
+    hash: "3912509df2f4d07ad1e3afbf83cf256ad659df33acaa530842f06ac4133625ef"
+  - target: app.main.ui.workspace.shapes.text.text-edition-outline/text-edition-outline*
+    with: exp.text-on-path.viewport/text-edition-outline*
+    hash: "5e81f5cc283fe52b526e6ca139ca80b0776daa4396a301fb2ea9cf3b187d3f90"

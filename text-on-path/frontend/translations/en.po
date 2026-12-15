@@ -1,0 +1,37 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.text-on-path.title"
+msgstr "Text on path"
+
+msgid "exp.text-on-path.put"
+msgstr "Put on path"
+
+msgid "exp.text-on-path.distort"
+msgstr "Distort"
+
+msgid "exp.text-on-path.show"
+msgstr "Show path"
+
+msgid "exp.text-on-path.edit"
+msgstr "Edit path"
+
+msgid "exp.text-on-path.detach"
+msgstr "Detach from path"
+
+msgid "exp.text-on-path.flip"
+msgstr "Flip side"
+
+msgid "exp.text-on-path.start-offset"
+msgstr "Start offset"
+
+msgid "exp.text-on-path.attach"
+msgstr "Attach text to path"
+
+msgid "exp.text-on-path.fill-shape"
+msgstr "Fill shape with text"
+
+msgid "exp.text-on-path.detach-text"
+msgstr "Detach text from path"
