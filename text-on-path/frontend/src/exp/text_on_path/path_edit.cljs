@@ -12,6 +12,7 @@
   curve and leaves any other shape to core's event."
   (:require
    [app.common.types.path :as path]
+   [app.common.types.shape :as cts]
    [app.main.data.helpers :as dsh]
    [app.main.data.workspace.path.changes :as-alias changes]
    [app.main.data.workspace.path.edition :as-alias edition]
@@ -71,7 +72,10 @@
   `start-path-edit` opens a path."
   [state shape]
   (let [id    (:id shape)
-        curve (types/curve-shape shape)]
+        ;; A record, as core's editor stores: the viewport draws its
+        ;; draw area, where the text follows the curve, only for one.
+        ;; Not `cts/create-shape`, which would write it to the renderer.
+        curve (cts/map->Shape (types/curve-shape shape))]
     (-> state
         (assoc-in [:workspace-drawing :object] curve)
         (update-in [:workspace-local :edit-path id]

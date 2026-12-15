@@ -109,6 +109,9 @@
        store done (pth/start-path-edition-events (:id text))
        (fn [state]
          (let [copy (get-in state [:workspace-drawing :object])]
+           ;; The viewport draws the draw area, where the text follows
+           ;; the curve, only for a shape record.
+           (t/is (cts/shape? copy))
            (t/is (= :path (:type copy)))
            (t/is (= (:id text) (:id copy)))
            (t/is (= (types/get-content text) (:content copy)))

@@ -26,6 +26,7 @@
    [app.main.ui.ds.controls.radio-buttons :refer [radio-buttons*]]
    [app.main.ui.ds.foundations.assets.icon :as i]
    [app.util.i18n :refer [tr]]
+   [cuerdas.core :as str]
    [exp.text-on-path.types :as types]
    [exp.text-on-path.workspace :as workspace]
    [okulary.core :as l]
@@ -34,42 +35,50 @@
 (def ^:private guides-ref
   (l/derived :exp.text-on-path/guides refs/workspace-local))
 
+(defn- css
+  "The inline style `m`, as React takes it: rumext converts only literal
+  style maps."
+  [m]
+  (clj->js (update-keys m (comp str/camel name))))
+
 (def ^:private styles
-  {:content      {:display "flex"
-                  :flex-direction "column"
-                  :gap "var(--sp-s)"
-                  :margin-block-end "var(--sp-s)"}
-   :title        {:padding-inline-start "var(--sp-xxs)"
-                  :margin 0}
-   :actions      {:position "relative"
-                  :display "flex"
-                  :block-size "2rem"}
-   :add-options  {:position "absolute"
-                  :display "flex"
-                  :flex-direction "column"
-                  :gap "var(--sp-xs)"
-                  :inset-block-start "2rem"
-                  :inset-inline-end 0
-                  :inline-size "fit-content"
-                  :padding "var(--sp-xxs)"
-                  :border "2px solid var(--color-background-quaternary)"
-                  :border-radius "8px"
-                  :box-shadow "0 0 12px 0 var(--color-shadow-dark)"
-                  :z-index "var(--z-index-dropdown)"
-                  :background-color "var(--color-background-tertiary)"
-                  :color "var(--color-foreground-primary)"}
-   :add-option   {:padding "var(--sp-s)"
-                  :border "none"
-                  :border-radius "6px"
-                  :background "none"
-                  :color "var(--color-foreground-primary)"
-                  :white-space "nowrap"
-                  :text-align "start"
-                  :cursor "pointer"}
-   :options      {:display "grid"
-                  :grid-template-columns "repeat(8, 2rem)"
-                  :column-gap "var(--sp-xs)"}
-   :offset-input {:grid-column "span 3"}})
+  (update-vals
+   {:content      {:display "flex"
+                   :flex-direction "column"
+                   :gap "var(--sp-s)"
+                   :margin-block-end "var(--sp-s)"}
+    :title        {:padding-inline-start "var(--sp-xxs)"
+                   :margin 0}
+    :actions      {:position "relative"
+                   :display "flex"
+                   :block-size "2rem"}
+    :add-options  {:position "absolute"
+                   :display "flex"
+                   :flex-direction "column"
+                   :gap "var(--sp-xs)"
+                   :inset-block-start "2rem"
+                   :inset-inline-end 0
+                   :inline-size "fit-content"
+                   :padding "var(--sp-xxs)"
+                   :border "2px solid var(--color-background-quaternary)"
+                   :border-radius "8px"
+                   :box-shadow "0 0 12px 0 var(--color-shadow-dark)"
+                   :z-index "var(--z-index-dropdown)"
+                   :background-color "var(--color-background-tertiary)"
+                   :color "var(--color-foreground-primary)"}
+    :add-option   {:padding "var(--sp-s)"
+                   :border "none"
+                   :border-radius "6px"
+                   :background "none"
+                   :color "var(--color-foreground-primary)"
+                   :white-space "nowrap"
+                   :text-align "start"
+                   :cursor "pointer"}
+    :options      {:display "grid"
+                   :grid-template-columns "repeat(8, 2rem)"
+                   :column-gap "var(--sp-xs)"}
+    :offset-input {:grid-column "span 3"}}
+   css))
 
 (defn- offset->percent
   [shape]
