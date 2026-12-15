@@ -1,0 +1,22 @@
+id: skew
+name: Skew
+description: Slant rectangles, ellipses, boards and images along each axis.
+owner: kitchen
+hypothesis: Designers who fake perspective by hand with paths would rather slant the shape and keep it editable.
+variants:
+  - id: default
+    name: Default
+renders: true
+common:
+  data: exp.skew.data
+wasm:
+  feeds:
+    - attr: exp.skew/skew
+      with: exp.skew.wasm/feed-skew
+overrides:
+  - target: shapes.rs::Shape::set_transform
+    with: crate::exp::skew::set_transform
+    hash: "de21ff65077e18d5a5182155ca9df00c936687bca3092f450bb94766e88a4549"
+  - target: app.main.ui.workspace.sidebar.options.menus.measures/measures-menu*
+    with: exp.skew.workspace/measures-menu*
+    hash: "48ecfce38a232ad2a06808831530173be531f0ad9f265566877c56ce2bb19f50"

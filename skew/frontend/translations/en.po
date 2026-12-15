@@ -1,0 +1,13 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.skew.title"
+msgstr "Skew"
+
+msgid "exp.skew.x"
+msgstr "Horizontal (°)"
+
+msgid "exp.skew.y"
+msgstr "Vertical (°)"
