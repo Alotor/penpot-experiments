@@ -1,0 +1,17 @@
+id: layer-bookmarks
+name: Layer bookmarks
+description: Bookmark layers of a page and jump back to them from the layers panel.
+owner: kitchen
+hypothesis: In pages with hundreds of layers, people return to the few they work on faster with bookmarks than by searching.
+variants:
+  - id: default
+    name: Default
+common:
+  data: exp.layer-bookmarks.data
+frontend:
+  entries:
+    workspace: exp.layer-bookmarks.workspace
+overrides:
+  - target: app.main.ui.workspace.sidebar.layers/layers-toolbox*
+    with: exp.layer-bookmarks.workspace/layers-toolbox*
+    hash: "58d339a2bc8ef69942a25e6e764381dc66b56559a7d56c1ffb3c41464f747001"

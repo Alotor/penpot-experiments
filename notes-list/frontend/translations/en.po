@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.notes-list.title"
+msgstr "Notes"
+
+msgid "exp.notes-list.empty"
+msgstr "No layer on this page has a note."

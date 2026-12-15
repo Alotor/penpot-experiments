@@ -1,0 +1,17 @@
+id: notes-list
+name: Notes list
+description: Lists the notes of the page under the layers, to find and select them.
+owner: kitchen
+hypothesis: Notes on layers get read when they can be found without selecting every layer.
+requires:
+  - shape-notes
+variants:
+  - id: default
+    name: Default
+frontend:
+  entries:
+    workspace: exp.notes-list.workspace
+overrides:
+  - target: app.main.ui.workspace.sidebar.layers/layers-toolbox*
+    with: exp.notes-list.workspace/layers-toolbox*
+    hash: "58d339a2bc8ef69942a25e6e764381dc66b56559a7d56c1ffb3c41464f747001"

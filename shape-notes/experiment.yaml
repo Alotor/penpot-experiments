@@ -1,0 +1,17 @@
+id: shape-notes
+name: Shape notes
+description: Write a note on any layer, from the design tab.
+owner: kitchen
+hypothesis: Designers leave fewer stray text layers with instructions when they can attach a note to the layer itself.
+variants:
+  - id: default
+    name: Default
+common:
+  data: exp.shape-notes.data
+frontend:
+  entries:
+    workspace: exp.shape-notes.workspace
+overrides:
+  - target: app.main.ui.workspace.sidebar.options/shape-options*
+    with: exp.shape-notes.workspace/shape-options*
+    hash: "c4dc124f7276d52fea018c4ad2de333467cc401a08021bb6de6425ae59520721"

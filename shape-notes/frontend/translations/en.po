@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.shape-notes.title"
+msgstr "Note"
+
+msgid "exp.shape-notes.placeholder"
+msgstr "Write a note on this layer"

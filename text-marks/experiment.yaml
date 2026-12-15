@@ -1,0 +1,17 @@
+id: text-marks
+name: Text marks
+description: Give parts of a text a role (heading, quote, code) and notes, in the new text editor.
+owner: kitchen
+hypothesis: Handoff gets fewer questions about text when designers can say what a piece of text is, and leave notes on it, in the design itself.
+variants:
+  - id: default
+    name: Default
+common:
+  data: exp.text-marks.data
+frontend:
+  entries:
+    workspace: exp.text-marks.workspace
+overrides:
+  - target: app.main.ui.workspace.sidebar.options.shapes.text/options*
+    with: exp.text-marks.workspace/options*
+    hash: "0be4949f00fa5a6226ed50d46951f0f49ea7adc5bbffa8eb075c16c4ea817794"

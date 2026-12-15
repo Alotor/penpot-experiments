@@ -1,0 +1,16 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.layer-bookmarks.title"
+msgstr "Bookmarks"
+
+msgid "exp.layer-bookmarks.add"
+msgstr "Bookmark selection"
+
+msgid "exp.layer-bookmarks.empty"
+msgstr "Select layers and bookmark them to find them here."
+
+msgid "exp.layer-bookmarks.remove"
+msgstr "Remove bookmark"

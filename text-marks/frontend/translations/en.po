@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.text-marks.title"
+msgstr "Text marks"
+
+msgid "exp.text-marks.none"
+msgstr "No part of this text has a role or a note."
+
+msgid "exp.text-marks.new-editor"
+msgstr "Marking text needs the new text editor."
+
+msgid "exp.text-marks.role"
+msgstr "Role of the selection"
+
+msgid "exp.text-marks.role.heading"
+msgstr "Heading"
+
+msgid "exp.text-marks.role.quote"
+msgstr "Quote"
+
+msgid "exp.text-marks.role.code"
+msgstr "Code"
+
+msgid "exp.text-marks.note"
+msgstr "Note on the selection (Enter to save, empty to remove)"
