@@ -18,7 +18,7 @@
 
 (def ^:private section-style
   #js {:display "grid"
-       :gridTemplateColumns "1fr 1fr 1fr"
+       :gridTemplateColumns "repeat(3, minmax(0, 1fr))"
        :gap "var(--sp-xs) var(--sp-s)"
        :padding "var(--sp-s) var(--sp-m)"
        :color "var(--color-foreground-secondary)"
@@ -31,10 +31,14 @@
 
 (def ^:private field-style
   #js {:display "grid"
-       :gap "var(--sp-xxs)"})
+       :gap "var(--sp-xxs)"
+       :minWidth 0})
 
 (def ^:private input-style
-  #js {:padding "var(--sp-xxs) var(--sp-xs)"
+  #js {:width "100%"
+       :minWidth 0
+       :boxSizing "border-box"
+       :padding "var(--sp-xxs) var(--sp-xs)"
        :borderRadius "var(--sp-xs)"
        :border "1px solid var(--color-background-quaternary)"
        :background "var(--color-background-tertiary)"

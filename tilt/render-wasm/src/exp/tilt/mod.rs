@@ -143,18 +143,37 @@ pub extern "C" fn exp_tilt_set_tilt(rotate_x: f32, rotate_y: f32, z: f32) {
     });
 }
 
+fn set_perspective(id: Uuid, perspective: f32) {
+    PERSPECTIVES.with(|p| {
+        let mut p = p.borrow_mut();
+        if perspective > 0.0 {
+            p.insert(id, perspective);
+        } else {
+            p.remove(&id);
+        }
+    });
+}
+
 /// Sets the perspective of the current board, px; `0` takes it away.
+/// Its layers draw and measure with it, so they are drawn again.
 #[no_mangle]
 pub extern "C" fn exp_tilt_set_perspective(perspective: f32) {
-    crate::with_current_shape!(state, |shape: &Shape| {
-        PERSPECTIVES.with(|p| {
-            let mut p = p.borrow_mut();
-            if perspective > 0.0 {
-                p.insert(shape.id, perspective);
-            } else {
-                p.remove(&shape.id);
+    crate::with_state!(state, {
+        let Some(id) = state.current_id else {
+            return;
+        };
+        set_perspective(id, perspective);
+        let children = state
+            .shapes
+            .get(&id)
+            .map(|board| board.children.clone())
+            .unwrap_or_default();
+        for child in children {
+            if let Some(shape) = state.shapes.get_mut(&child) {
+                shape.invalidate_extrect();
             }
-        });
+            state.touch_shape(child);
+        }
     });
 }
 
@@ -231,9 +250,9 @@ mod tests {
         let mut shape = tilted(Uuid::new_v4(), 0.0, 100.0);
         shape.parent_id = Some(board);
         let far = projection(&shape).unwrap();
-        PERSPECTIVES.with(|p| p.borrow_mut().insert(board, 200.0));
+        set_perspective(board, 200.0);
         let near = projection(&shape).unwrap();
-        PERSPECTIVES.with(|p| p.borrow_mut().remove(&board));
+        set_perspective(board, 0.0);
         assert_ne!(far, near);
     }
 
