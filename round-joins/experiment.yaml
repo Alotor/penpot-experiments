@@ -1,0 +1,17 @@
+id: round-joins
+name: Round joins
+description: Draw the corners of strokes rounded or bevelled instead of sharp.
+owner: kitchen
+hypothesis: Designers who soften corners by hand would rather set the joins of every stroke at once.
+variants:
+  - id: round
+    name: Round
+  - id: bevel
+    name: Bevel
+# It stores no data: the mark makes a file it draws require it
+marker: true
+renders: true
+overrides:
+  - target: shapes/strokes.rs::Stroke::to_paint
+    with: crate::exp::round_joins::to_paint
+    hash: "aa57cd3c2d2b10ac1e782eaa9807d7fec044a94f2c06a8c950376d276a95b54c"
