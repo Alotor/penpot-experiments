@@ -11,6 +11,7 @@
   removes them. Read-only in a copy of a component, which takes them
   from its main. A plainer menu than the fork's, which used its motion
   sidebar components; accents are kept in the data but not edited."
+  (:require-macros [app.main.style :as stl])
   (:require
    [app.common.math :as mth]
    [app.common.schema :as sm]
@@ -18,7 +19,13 @@
    [app.kitchen.runtime :as kitchen]
    [app.main.refs :as refs]
    [app.main.store :as st]
-   [app.util.dom :as dom]
+   [app.main.ui.components.title-bar :refer [title-bar*]]
+   [app.main.ui.ds.buttons.icon-button :refer [icon-button*]]
+   [app.main.ui.ds.controls.numeric-input :refer [numeric-input*]]
+   [app.main.ui.ds.foundations.assets.icon :as i]
+   [app.main.ui.ds.foundations.typography :as t]
+   [app.main.ui.ds.foundations.typography.text :refer [text*]]
+   [app.main.ui.workspace.sidebar.options.rows.color-row :refer [color-row*]]
    [app.util.i18n :refer [tr]]
    [cuerdas.core :as str]
    [exp.offset-lines.data :as data]
@@ -29,53 +36,6 @@
 (def contribution
   {})
 
-(def ^:private section-style
-  #js {:display "grid"
-       :gap "var(--sp-xs)"
-       :padding "var(--sp-s) var(--sp-m)"
-       :borderTop "1px solid var(--color-background-quaternary)"
-       :color "var(--color-foreground-secondary)"
-       :fontSize "var(--font-size-s)"})
-
-(def ^:private header-style
-  #js {:display "flex"
-       :justifyContent "space-between"
-       :alignItems "center"
-       :color "var(--color-foreground-primary)"
-       :textTransform "uppercase"})
-
-(def ^:private fields-style
-  #js {:display "grid"
-       :gridTemplateColumns "1fr 1fr"
-       :gap "var(--sp-xs) var(--sp-s)"})
-
-(def ^:private field-style
-  #js {:display "grid"
-       :gap "var(--sp-xxs)"})
-
-(def ^:private input-style
-  #js {:padding "var(--sp-xxs) var(--sp-xs)"
-       :borderRadius "var(--sp-xs)"
-       :border "1px solid var(--color-background-quaternary)"
-       :background "var(--color-background-tertiary)"
-       :color "var(--color-foreground-primary)"
-       :fontSize "var(--font-size-s)"})
-
-(def ^:private button-style
-  #js {:background "none"
-       :border "none"
-       :cursor "pointer"
-       :color "var(--color-foreground-secondary)"
-       :fontSize "var(--font-size-s)"})
-
-(defn parse-number
-  "Returns the number `text` holds, scaled down by `scale`, within `min`
-  and `max`, or nil."
-  [text {:keys [min max scale] :or {scale 1}}]
-  (let [value (js/parseFloat text)]
-    (when-not (js/isNaN value)
-      (mth/clamp (/ value scale) min max))))
-
 (defn parse-color
   "Returns `text` as a colour of six hex digits with its `#`, or nil."
   [text]
@@ -84,69 +44,92 @@
     (when (sm/validate data/schema:six-digit-hex text)
       text)))
 
-(defn- blur-on-enter
-  [event]
-  (when (= "Enter" (.-key event))
-    (dom/blur! (dom/get-target event))))
-
-(mf/defc field*
+(mf/defc number-input*
   {::mf/private true}
-  [{:keys [label value parse disabled on-change]}]
-  (let [on-blur (mf/use-fn
-                 (mf/deps value parse on-change)
-                 (fn [event]
-                   (let [parsed (parse (dom/get-target-val event))]
-                     (when (and (some? parsed) (not= parsed value))
-                       (on-change parsed)))))]
-    [:label {:style field-style}
-     [:span label]
-     [:input {:style input-style
-              ;; a new value from elsewhere refreshes the field
-              :key (str value)
-              :default-value (str value)
-              :disabled disabled
-              :on-blur on-blur
-              :on-key-down blur-on-enter}]]))
+  [{:keys [icon label value min max step disabled on-change]}]
+  (let [on-change (mf/use-fn
+                   (mf/deps on-change)
+                   (fn [value]
+                     (when (number? value)
+                       (on-change value))))]
+    [:div {:class (stl/css :input)}
+     [:> numeric-input* {:icon icon
+                         :property label
+                         :placeholder "--"
+                         :min min
+                         :max max
+                         :step step
+                         :disabled disabled
+                         :value value
+                         :on-change on-change}]]))
 
-(defn- number-parser
-  [opts]
-  #(parse-number % opts))
+(mf/defc color-input*
+  "A colour and its opacity, in core's colour row."
+  {::mf/private true}
+  [{:keys [label color opacity disabled on-change]}]
+  (let [on-change (mf/use-fn
+                   (mf/deps on-change)
+                   (fn [value _]
+                     (when-let [color (parse-color (:color value))]
+                       (on-change color (:opacity value 1)))))]
+    [:div {:class (stl/css :color)
+           :aria-label label}
+     [:> color-row* {:color {:color color :opacity opacity}
+                     :disable-gradient true
+                     :disable-image true
+                     :select-only disabled
+                     :origin :exp.offset-lines
+                     :on-change on-change}]]))
 
 (mf/defc settings*
   {::mf/private true}
   [{:keys [id spec disabled]}]
-  (let [change (mf/use-fn (mf/deps id) (fn [k v] (st/emit! (events/set-offset-lines id {k v}))))
-        pct    #(mth/round (* 100 %))]
-    [:div {:style fields-style}
-     [:> field* {:label (tr "exp.offset-lines.count") :value (:count spec) :disabled disabled
-                 :parse (comp #(some-> % mth/round) (number-parser {:min 1 :max 200}))
-                 :on-change #(change :count %)}]
-     [:> field* {:label (tr "exp.offset-lines.spacing") :value (:spacing spec) :disabled disabled
-                 :parse (number-parser {:min 0.1 :max 1000})
-                 :on-change #(change :spacing %)}]
-     [:> field* {:label (tr "exp.offset-lines.width") :value (:width spec) :disabled disabled
-                 :parse (number-parser {:min 0.1 :max 1000})
-                 :on-change #(change :width %)}]
-     [:span]
-     [:> field* {:label (tr "exp.offset-lines.inner-color") :value (:inner-color spec) :disabled disabled
-                 :parse parse-color
-                 :on-change #(change :inner-color %)}]
-     [:> field* {:label (tr "exp.offset-lines.inner-opacity") :value (pct (:inner-opacity spec)) :disabled disabled
-                 :parse (number-parser {:min 0 :max 1 :scale 100})
-                 :on-change #(change :inner-opacity %)}]
-     [:> field* {:label (tr "exp.offset-lines.outer-color") :value (:outer-color spec) :disabled disabled
-                 :parse parse-color
-                 :on-change #(change :outer-color %)}]
-     [:> field* {:label (tr "exp.offset-lines.outer-opacity") :value (pct (:outer-opacity spec)) :disabled disabled
-                 :parse (number-parser {:min 0 :max 1 :scale 100})
-                 :on-change #(change :outer-opacity %)}]
+  (let [change (mf/use-fn (mf/deps id) (fn [attrs] (st/emit! (events/set-offset-lines id attrs))))]
+    [:div {:class (stl/css :settings)}
+     [:> number-input* {:icon i/character-l
+                        :label (tr "exp.offset-lines.count")
+                        :value (:count spec) :min 1 :max 200 :step 1
+                        :disabled disabled
+                        :on-change #(change {:count (mth/round %)})}]
+     [:> number-input* {:icon i/gap-horizontal
+                        :label (tr "exp.offset-lines.spacing")
+                        :value (:spacing spec) :min 0.1 :max 1000
+                        :disabled disabled
+                        :on-change #(change {:spacing %})}]
+     [:> number-input* {:icon i/stroke-size
+                        :label (tr "exp.offset-lines.width")
+                        :value (:width spec) :min 0.1 :max 1000
+                        :disabled disabled
+                        :on-change #(change {:width %})}]
+     [:> color-input* {:label (tr "exp.offset-lines.inner-color")
+                       :color (:inner-color spec)
+                       :opacity (:inner-opacity spec)
+                       :disabled disabled
+                       :on-change #(change {:inner-color %1 :inner-opacity %2})}]
+     [:> color-input* {:label (tr "exp.offset-lines.outer-color")
+                       :color (:outer-color spec)
+                       :opacity (:outer-opacity spec)
+                       :disabled disabled
+                       :on-change #(change {:outer-color %1 :outer-opacity %2})}]
      ;; every nth line dimmer; under 2, none
-     [:> field* {:label (tr "exp.offset-lines.stripes") :value (or (:stripe-every spec) 0) :disabled disabled
-                 :parse (number-parser {:min 0 :max 200})
-                 :on-change #(change :stripe-every (when (>= % 2) (mth/round %)))}]
-     [:> field* {:label (tr "exp.offset-lines.stripe-dim") :value (pct (:stripe-dim spec 0)) :disabled disabled
-                 :parse (number-parser {:min 0 :max 1 :scale 100})
-                 :on-change #(change :stripe-dim %)}]]))
+     [:> number-input* {:icon i/character-n
+                        :label (tr "exp.offset-lines.stripes")
+                        :value (or (:stripe-every spec) 0) :min 0 :max 200 :step 1
+                        :disabled disabled
+                        :on-change #(change {:stripe-every (when (>= % 2) (mth/round %))})}]
+     [:> number-input* {:icon i/percentage
+                        :label (tr "exp.offset-lines.stripe-dim")
+                        :value (mth/round (* 100 (:stripe-dim spec 0))) :min 0 :max 100
+                        :disabled disabled
+                        :on-change #(change {:stripe-dim (/ % 100)})}]]))
+
+(mf/defc note*
+  {::mf/private true}
+  [{:keys [children]}]
+  [:> text* {:as "p"
+             :typography t/body-small
+             :class (stl/css :note)}
+   children])
 
 (mf/defc offset-lines-section*
   "Of the single selected `shape`: the button that makes offset lines of
@@ -159,33 +142,41 @@
         spec    (some->> (:exp.offset-lines/settings shape) (merge geom/defaults))
         copy?   (ctk/in-component-copy? shape)
         source? (some? (geom/layers-of objects shape))]
-    [:section {:style section-style :data-testid "exp-offset-lines"}
-     [:div {:style header-style}
-      [:span (tr "exp.offset-lines.title")]
-      (when-not copy?
-        (if (nil? spec)
-          [:button {:style button-style
-                    :on-click #(st/emit! (events/make-offset-lines id))}
-           (tr "exp.offset-lines.add")]
-          [:button {:style button-style
-                    :on-click #(st/emit! (events/remove-offset-lines id))}
-           (tr "exp.offset-lines.remove")]))]
+    [:section {:class (stl/css :element-set)
+               :aria-label (tr "exp.offset-lines.title")
+               :data-testid "exp-offset-lines"}
+     [:div {:class (stl/css :element-title)}
+      [:> title-bar* {:collapsable false
+                      :title (tr "exp.offset-lines.title")
+                      :class (stl/css :title)}
+       (when-not copy?
+         (if (nil? spec)
+           [:> icon-button* {:variant "ghost"
+                             :aria-label (tr "exp.offset-lines.add")
+                             :on-click #(st/emit! (events/make-offset-lines id))
+                             :icon i/add}]
+           [:div {:class (stl/css :title-actions)}
+            (when source?
+              [:> icon-button* {:variant "ghost"
+                                :aria-label (tr "exp.offset-lines.update-hint")
+                                :on-click #(st/emit! (events/set-offset-lines id))
+                                :icon i/reload}])
+            [:> icon-button* {:variant "ghost"
+                              :aria-label (tr "exp.offset-lines.remove")
+                              :on-click #(st/emit! (events/remove-offset-lines id))
+                              :icon i/remove}]]))]]
      (cond
        (nil? spec)
        nil
 
        (not source?)
-       [:span (tr "exp.offset-lines.no-source")]
+       [:> note* {} (tr "exp.offset-lines.no-source")]
 
        :else
-       [:*
+       [:div {:class (stl/css :element-set-content)}
         [:> settings* {:id id :spec spec :disabled copy?}]
-        (if copy?
-          [:span (tr "exp.offset-lines.copy")]
-          [:button {:style button-style
-                    :title (tr "exp.offset-lines.update-hint")
-                    :on-click #(st/emit! (events/set-offset-lines id))}
-           (tr "exp.offset-lines.update")])])]))
+        (when copy?
+          [:> note* {} (tr "exp.offset-lines.copy")])])]))
 
 (mf/defc path-options*
   "Core's options of a path, and the button that makes offset lines of

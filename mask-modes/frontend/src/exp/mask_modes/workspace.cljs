@@ -7,29 +7,20 @@
 (ns exp.mask-modes.workspace
   "Mask modes: over the measures of one masked group, how its mask
   keeps what the group holds."
+  (:require-macros [app.main.style :as stl])
   (:require
    [app.common.files.changes-builder :as pcb]
    [app.kitchen.runtime :as kitchen]
    [app.main.data.changes :as dch]
    [app.main.data.helpers :as dsh]
    [app.main.store :as st]
-   [app.main.ui.components.select :refer [select]]
+   [app.main.ui.components.title-bar :refer [title-bar*]]
+   [app.main.ui.ds.controls.select :refer [select*]]
    [app.util.i18n :refer [tr]]
    [beicon.v2.core :as rx]
    [exp.mask-modes.data :as data]
    [potok.v2.core :as ptk]
    [rumext.v2 :as mf]))
-
-(def ^:private section-style
-  #js {:display "grid"
-       :gap "var(--sp-xs)"
-       :padding "var(--sp-s) var(--sp-m)"
-       :color "var(--color-foreground-secondary)"
-       :fontSize "var(--font-size-s)"})
-
-(def ^:private title-style
-  #js {:color "var(--color-foreground-primary)"
-       :textTransform "uppercase"})
 
 (defn set-mode
   "Sets the mode of the masked group `id` and sizes it again: an
@@ -52,19 +43,29 @@
   [{:keys [shape]}]
   (let [id      (:id shape)
         options (mf/with-memo []
-                  [{:value :alpha :label (tr "exp.mask-modes.alpha")}
-                   {:value :alpha-inverted :label (tr "exp.mask-modes.alpha-inverted")}
-                   {:value :luma :label (tr "exp.mask-modes.luma")}
-                   {:value :luma-inverted :label (tr "exp.mask-modes.luma-inverted")}])
+                  [{:id "alpha" :label (tr "exp.mask-modes.alpha")}
+                   {:id "alpha-inverted" :label (tr "exp.mask-modes.alpha-inverted")}
+                   {:id "luma" :label (tr "exp.mask-modes.luma")}
+                   {:id "luma-inverted" :label (tr "exp.mask-modes.luma-inverted")}])
         on-change (mf/use-fn
                    (mf/deps id)
                    (fn [mode]
-                     (st/emit! (set-mode id mode))))]
-    [:div {:style section-style :data-testid "exp-mask-modes"}
-     [:div {:style title-style} (tr "exp.mask-modes.title")]
-     [:& select {:default-value (data/get-mode shape)
-                 :options options
-                 :on-change on-change}]]))
+                     (st/emit! (set-mode id (keyword mode)))))]
+    [:section {:class (stl/css :element-set)
+               :aria-label (tr "exp.mask-modes.title")
+               :data-testid "exp-mask-modes"}
+     [:div {:class (stl/css :element-title)}
+      [:> title-bar* {:collapsable false
+                      :title (tr "exp.mask-modes.title")
+                      :class (stl/css :title)}]]
+     [:div {:class (stl/css :element-set-content)}
+      [:div {:class (stl/css :select)}
+       [:> select* {;; the key picks up a mode changed elsewhere, as undo
+                    :key (name (data/get-mode shape))
+                    :default-selected (name (data/get-mode shape))
+                    :aria-label (tr "exp.mask-modes.title")
+                    :options options
+                    :on-change on-change}]]]]))
 
 (mf/defc measures-menu*
   "The mask mode of one masked group, and core's measures."

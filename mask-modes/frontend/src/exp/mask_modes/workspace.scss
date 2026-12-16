@@ -1,0 +1,26 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Copyright (c) KALEIDOS SUBSIDIARY SL
+
+@use "workspace/sidebar/common/sidebar.scss" as sidebar;
+
+// A select on the sidebar's grid, as core's blend mode select.
+.element-set {
+  margin: 0;
+}
+
+.title {
+  padding-inline-start: var(--sp-xxs);
+}
+
+.element-set-content {
+  @include sidebar.option-grid-structure;
+
+  margin-block-end: var(--sp-s);
+}
+
+.select {
+  grid-column: span 7;
+}
