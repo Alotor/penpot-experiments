@@ -1,0 +1,7 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.comment-reactions.add"
+msgstr "Add a reaction"

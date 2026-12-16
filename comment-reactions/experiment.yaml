@@ -1,0 +1,18 @@
+id: comment-reactions
+name: Comment reactions
+description: React to a comment with an emoji.
+owner: kitchen
+hypothesis: People acknowledge comments with a reaction instead of a reply, so threads stay shorter.
+variants:
+  - id: default
+    name: Default
+backend:
+  entries: [exp.comment-reactions.rpc]
+  migrations: backend/src/exp/comment_reactions/migrations
+overrides:
+  - target: app.main.data.comments/retrieve-comment-threads
+    with: exp.comment-reactions.events/retrieve-comment-threads
+    hash: "7bc5e3de6e97a1b3d03d29fe85018e6cb4c88fc7a3a854c9f86be2c772438d55"
+  - target: app.main.ui.comments/comment-floating-thread-item*
+    with: exp.comment-reactions.comments/comment-floating-thread-item*
+    hash: "da975a1bbb0c7a008a9dd82ee1180527f674abdc8b184a495ea232a3c5ddc79c"

@@ -1,0 +1,56 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Copyright (c) KALEIDOS SUBSIDIARY SL
+
+@use "ds/_borders.scss" as *;
+@use "ds/typography.scss" as t;
+
+.reactions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-xs);
+  padding-inline: var(--sp-m);
+  margin-block-end: var(--sp-s);
+}
+
+.reaction,
+.add,
+.picker-option {
+  @include t.use-typography("body-small");
+
+  display: flex;
+  gap: var(--sp-xxs);
+  align-items: center;
+  padding: 0 var(--sp-xs);
+  border: $b-1 solid var(--color-background-quaternary);
+  border-radius: $br-8;
+  background: none;
+  color: var(--color-foreground-primary);
+  cursor: pointer;
+}
+
+.reaction.mine {
+  border-color: var(--color-accent-primary);
+}
+
+.count {
+  color: var(--color-foreground-secondary);
+}
+
+.picker {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 100%;
+  display: flex;
+  gap: var(--sp-xxs);
+  padding: var(--sp-xs);
+  border-radius: $br-8;
+  background-color: var(--color-background-tertiary);
+}
+
+.picker-option {
+  border: none;
+}
