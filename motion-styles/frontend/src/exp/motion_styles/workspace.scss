@@ -1,0 +1,103 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Copyright (c) KALEIDOS SUBSIDIARY SL
+
+@use "ds/_borders.scss" as *;
+@use "ds/_sizes.scss" as *;
+@use "ds/typography.scss" as t;
+@use "workspace/sidebar/common/sidebar.scss" as sidebar;
+
+// The style section under the measures, its row on the sidebar's
+// grid as core's blur row.
+.element-set {
+  margin: 0;
+}
+
+.row {
+  @include sidebar.option-grid-structure;
+
+  margin-block-end: var(--sp-s);
+}
+
+.main {
+  grid-column: span 7;
+  min-inline-size: 0;
+}
+
+.linked {
+  @include t.use-typography("body-small");
+
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs);
+  block-size: $sz-32;
+  padding-inline: var(--sp-s);
+  border-radius: $br-8;
+  background-color: var(--color-background-tertiary);
+  color: var(--color-foreground-primary);
+  box-sizing: border-box;
+}
+
+.summary {
+  flex-shrink: 0;
+  color: var(--color-foreground-secondary);
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  @include t.use-typography("body-small");
+
+  align-self: center;
+  color: var(--color-foreground-secondary);
+}
+
+.action {
+  grid-column: 8;
+}
+
+// A style in the assets sidebar, as core's colour rows.
+.asset-list-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  block-size: $sz-32;
+  padding-inline-start: var(--sp-s);
+  margin-block-end: var(--sp-xs);
+  border-radius: $br-8;
+  background-color: var(--assets-item-background-color);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-within {
+    background-color: var(--assets-item-background-color-hover);
+
+    .actions {
+      opacity: 1;
+    }
+  }
+}
+
+.item-name {
+  @include t.use-typography("body-small");
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--assets-item-name-foreground-color);
+}
+
+.actions {
+  display: flex;
+  opacity: 0;
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+}

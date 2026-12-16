@@ -12,9 +12,9 @@ frontend:
   entries:
     workspace: exp.motion-styles.workspace
 overrides:
-  - target: app.main.ui.workspace.sidebar.options.menus.layer/layer-menu*
-    with: exp.motion-styles.workspace/layer-menu*
-    hash: "130cbc9263f5e7b868956f6076e6b043c852699917c300ae17b27c817f4a1eb1"
+  - target: app.main.ui.workspace.sidebar.options.menus.measures/measures-menu*
+    with: exp.motion-styles.workspace/measures-menu*
+    hash: "48ecfce38a232ad2a06808831530173be531f0ad9f265566877c56ce2bb19f50"
   - target: app.main.ui.workspace.sidebar.assets/get-section-options
     with: exp.motion-styles.workspace/get-section-options
     hash: "cb129858f68d6e37ee3f63098f28b23951692d134d1eb2d5843ddfd20e743633"

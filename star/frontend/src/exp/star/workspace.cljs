@@ -6,6 +6,7 @@
 
 (ns exp.star.workspace
   "The options of a star: its own fields, then a rectangle's."
+  (:require-macros [app.main.style :as stl])
   (:require
    [app.common.data.macros :as dm]
    [app.common.geom.shapes :as gsh]
@@ -14,35 +15,13 @@
    [app.main.features :as features]
    [app.main.refs :as refs]
    [app.main.store :as st]
+   [app.main.ui.components.title-bar :refer [title-bar*]]
+   [app.main.ui.ds.controls.numeric-input :refer [numeric-input*]]
+   [app.main.ui.ds.foundations.assets.icon :as i]
    [app.main.ui.workspace.sidebar.options.shapes.rect :as rect]
    [app.util.i18n :refer [tr]]
    [exp.star.data :as data]
    [rumext.v2 :as mf]))
-
-(def ^:private section-style
-  #js {:display "grid"
-       :gridTemplateColumns "1fr 1fr"
-       :gap "var(--sp-xs) var(--sp-s)"
-       :padding "var(--sp-s) var(--sp-m)"
-       :color "var(--color-foreground-secondary)"
-       :fontSize "var(--font-size-s)"})
-
-(def ^:private title-style
-  #js {:gridColumn "1 / -1"
-       :color "var(--color-foreground-primary)"
-       :textTransform "uppercase"})
-
-(def ^:private field-style
-  #js {:display "grid"
-       :gap "var(--sp-xxs)"})
-
-(def ^:private input-style
-  #js {:padding "var(--sp-xxs) var(--sp-xs)"
-       :borderRadius "var(--sp-xs)"
-       :border "1px solid var(--color-background-quaternary)"
-       :background "var(--color-background-tertiary)"
-       :color "var(--color-foreground-primary)"
-       :fontSize "var(--font-size-s)"})
 
 (defn set-attr
   "Sets the star attribute `attr` of the shape `id` to `value`, kept
@@ -50,38 +29,52 @@
   [id attr value]
   (dwsh/update-shapes [id] #(data/set-attr % attr value)))
 
-(mf/defc field*
+(mf/defc star-input*
   {::mf/private true}
-  [{:keys [id attr label value step]}]
-  (let [on-blur (mf/use-fn
-                 (mf/deps id attr value)
-                 (fn [event]
-                   (let [input (js/parseFloat (.. event -target -value))]
-                     (when (and (not (js/isNaN input)) (not= input value))
-                       (st/emit! (set-attr id attr input))))))]
-    [:label {:style field-style}
-     label
-     [:input {:style input-style
-              :type "number"
-              :step step
-              :key (str value)
-              :default-value (str value)
-              :data-testid (str "exp-star-" (name attr))
-              :on-blur on-blur
-              :on-key-down (fn [event]
-                             (when (= "Enter" (.-key event))
-                               (.blur (.-target event))))}]]))
+  [{:keys [id attr icon label value min max step]}]
+  (let [on-change (mf/use-fn
+                   (mf/deps id attr)
+                   (fn [value]
+                     (when (number? value)
+                       (st/emit! (set-attr id attr value)))))]
+    [:div {:class (stl/css :input)
+           :data-testid (str "exp-star-" (name attr))}
+     [:> numeric-input* {:icon icon
+                         :property label
+                         :placeholder "--"
+                         :min min
+                         :max max
+                         :step step
+                         :value value
+                         :on-change on-change}]]))
 
 (mf/defc star-section*
   {::mf/private true}
   [{:keys [shape]}]
-  (let [id (:id shape)]
-    [:div {:style section-style :data-testid "exp-star"}
-     [:div {:style title-style} (tr "exp.star.title")]
-     [:> field* {:id id :attr :exp.star/points :step 1
-                 :label (tr "exp.star.points") :value (data/get-points shape)}]
-     [:> field* {:id id :attr :exp.star/ratio :step 0.05
-                 :label (tr "exp.star.ratio") :value (data/get-ratio shape)}]]))
+  (let [id     (:id shape)
+        open*  (mf/use-state true)
+        open?  (deref open*)
+        toggle (mf/use-fn #(swap! open* not))]
+    [:section {:class (stl/css :element-set)
+               :aria-label (tr "exp.star.title")
+               :data-testid "exp-star"}
+     [:div {:class (stl/css :element-title)}
+      [:> title-bar* {:collapsable true
+                      :collapsed (not open?)
+                      :on-collapsed toggle
+                      :title (tr "exp.star.title")}]]
+     (when open?
+       [:div {:class (stl/css :element-set-content)}
+        [:> star-input* {:id id :attr :exp.star/points
+                         :icon i/character-n
+                         :label (tr "exp.star.points")
+                         :value (data/get-points shape)
+                         :min data/min-points :max data/max-points :step 1}]
+        [:> star-input* {:id id :attr :exp.star/ratio
+                         :icon i/character-r
+                         :label (tr "exp.star.ratio")
+                         :value (data/get-ratio shape)
+                         :min data/min-ratio :max data/max-ratio :step 0.05}]])]))
 
 (defn- get-live-shape
   "Returns `shape` with the transform in progress applied, as core's

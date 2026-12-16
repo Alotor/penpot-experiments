@@ -8,6 +8,7 @@
   "Shadow presets in the workspace: a row under the shadow menu to use
   a preset, stop using it or save the shadows as one, and a section in
   the assets sidebar that lists each file's presets."
+  (:require-macros [app.main.style :as stl])
   (:require
    [app.common.uuid :as uuid]
    [app.kitchen.runtime :as kitchen]
@@ -33,24 +34,6 @@
 
 (def ^:private asset-type
   :exp.shadow-presets/presets)
-
-(def ^:private row-style
-  #js {:display "flex"
-       :alignItems "center"
-       :gap "var(--sp-xs)"
-       :padding "0 var(--sp-m) var(--sp-s)"
-       :color "var(--color-foreground-secondary)"
-       :fontSize "var(--font-size-s)"})
-
-(def ^:private item-style
-  #js {:display "flex"
-       :alignItems "center"
-       :justifyContent "space-between"
-       :gap "var(--sp-xs)"
-       :padding "0 var(--sp-s)"
-       :minHeight "var(--sp-xxxl)"
-       :cursor "pointer"
-       :color "var(--color-foreground-primary)"})
 
 ;; ---- The presets each file offers
 
@@ -119,29 +102,36 @@
              (st/emit! (events/add-preset (tr "exp.shadow-presets.default-name" (inc count))
                                           (into [] (map #(dissoc % :index)) values))))))]
 
-    [:div {:style row-style :data-testid "exp-shadow-presets-row"}
-     (cond
-       (some? ref)
-       [:*
-        [:span (or (:name preset) (tr "exp.shadow-presets.missing"))]
+    [:div {:class (stl/css :row) :data-testid "exp-shadow-presets-row"}
+     [:div {:class (stl/css :main)}
+      (cond
+        (some? ref)
+        [:div {:class (stl/css :linked)}
+         [:span {:class (stl/css :ellipsis)}
+          (or (:name preset) (tr "exp.shadow-presets.missing"))]]
+
+        (seq options)
+        [:> select* {:options options
+                     :placeholder (tr "exp.shadow-presets.use")
+                     :on-change on-select}]
+
+        :else
+        [:div {:class (stl/css :linked :empty)}
+         (tr "exp.shadow-presets.none")])]
+
+     [:div {:class (stl/css :action)}
+      (cond
+        (some? ref)
         [:> icon-button* {:variant "ghost"
                           :aria-label (tr "exp.shadow-presets.detach")
                           :on-click on-detach
-                          :icon i/detach}]]
+                          :icon i/detach}]
 
-       (seq options)
-       [:> select* {:options options
-                    :placeholder (tr "exp.shadow-presets.use")
-                    :on-change on-select}]
-
-       :else
-       [:span (tr "exp.shadow-presets.none")])
-
-     (when (and (nil? ref) (vector? values) (seq values))
-       [:> icon-button* {:variant "ghost"
-                         :aria-label (tr "exp.shadow-presets.save")
-                         :on-click on-save
-                         :icon i/add}])]))
+        (and (vector? values) (seq values))
+        [:> icon-button* {:variant "ghost"
+                          :aria-label (tr "exp.shadow-presets.save")
+                          :on-click on-save
+                          :icon i/add}])]]))
 
 (mf/defc shadow-menu*
   "Version of the shadow menu: core's, and the preset row under it."
@@ -180,16 +170,17 @@
            (dom/stop-propagation event)
            (st/emit! (events/delete-preset (:id preset)))))]
 
-    [:div {:style item-style
+    [:div {:class (stl/css :asset-list-item)
            :title (str/join ", " (map #(name (:style %)) (:shadow preset)))
            :on-click on-click
            :data-testid "exp-shadow-preset"}
-     [:span (:name preset)]
+     [:span {:class (stl/css :item-name)} (:name preset)]
      (when is-local
-       [:> icon-button* {:variant "ghost"
-                         :aria-label (tr "exp.shadow-presets.delete")
-                         :on-click on-delete
-                         :icon i/remove}])]))
+       [:div {:class (stl/css :actions)}
+        [:> icon-button* {:variant "ghost"
+                          :aria-label (tr "exp.shadow-presets.delete")
+                          :on-click on-delete
+                          :icon i/remove}]])]))
 
 (mf/defc presets-section*
   {::mf/private true}

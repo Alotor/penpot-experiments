@@ -5,15 +5,17 @@
 ;; Copyright (c) KALEIDOS SUBSIDIARY SL
 
 (ns exp.motion-styles.workspace
-  "Motion styles in the workspace: a row under the layer menu to give a
+  "Motion styles in the workspace: a section under the measures to give a
   layer a style or detach it, and a section in the assets sidebar that
   lists each file's styles, where the open file's can grow an entry or
   go."
+  (:require-macros [app.main.style :as stl])
   (:require
    [app.common.uuid :as uuid]
    [app.kitchen.runtime :as kitchen]
    [app.main.refs :as refs]
    [app.main.store :as st]
+   [app.main.ui.components.title-bar :refer [title-bar*]]
    [app.main.ui.ds.buttons.icon-button :refer [icon-button*]]
    [app.main.ui.ds.controls.select :refer [select*]]
    [app.main.ui.ds.foundations.assets.icon :as i]
@@ -34,24 +36,6 @@
 
 (def ^:private asset-type
   :exp.motion-styles/styles)
-
-(def ^:private row-style
-  #js {:display "flex"
-       :alignItems "center"
-       :gap "var(--sp-xs)"
-       :padding "0 var(--sp-m) var(--sp-s)"
-       :color "var(--color-foreground-secondary)"
-       :fontSize "var(--font-size-s)"})
-
-(def ^:private item-style
-  #js {:display "flex"
-       :alignItems "center"
-       :justifyContent "space-between"
-       :gap "var(--sp-xs)"
-       :padding "0 var(--sp-s)"
-       :minHeight "var(--sp-xxxl)"
-       :cursor "pointer"
-       :color "var(--color-foreground-primary)"})
 
 (defn get-summary
   "A style's entries, said short: their count and how long they play."
@@ -117,31 +101,53 @@
          (mf/deps ids)
          #(st/emit! (events/detach-style ids)))]
 
-    [:div {:style row-style :data-testid "exp-motion-styles-row"}
-     (cond
-       (some? ref)
-       [:*
-        [:span (str (or (:name style) (tr "exp.motion-styles.missing"))
-                    " · " (get-summary entries))]
+    [:div {:class (stl/css :row) :data-testid "exp-motion-styles-row"}
+     [:div {:class (stl/css :main)}
+      (cond
+        (some? ref)
+        [:div {:class (stl/css :linked)}
+         [:span {:class (stl/css :ellipsis)}
+          (or (:name style) (tr "exp.motion-styles.missing"))]
+         [:span {:class (stl/css :summary)} (get-summary entries)]]
+
+        (seq options)
+        [:> select* {:options options
+                     :placeholder (tr "exp.motion-styles.use")
+                     :on-change on-select}]
+
+        :else
+        [:div {:class (stl/css :linked :empty)}
+         (tr "exp.motion-styles.none")])]
+
+     (when (some? ref)
+       [:div {:class (stl/css :action)}
         [:> icon-button* {:variant "ghost"
                           :aria-label (tr "exp.motion-styles.detach")
                           :on-click on-detach
-                          :icon i/detach}]]
+                          :icon i/detach}]])]))
 
-       (seq options)
-       [:> select* {:options options
-                    :placeholder (tr "exp.motion-styles.use")
-                    :on-change on-select}]
+(mf/defc style-section*
+  {::mf/private true}
+  [{:keys [ids]}]
+  (let [open*  (mf/use-state true)
+        open?  (deref open*)
+        toggle (mf/use-fn #(swap! open* not))]
+    [:section {:class (stl/css :element-set)
+               :aria-label (tr "exp.motion-styles.section")}
+     [:div {:class (stl/css :element-title)}
+      [:> title-bar* {:collapsable true
+                      :collapsed (not open?)
+                      :on-collapsed toggle
+                      :title (tr "exp.motion-styles.section")}]]
+     (when open?
+       [:> style-row* {:ids ids}])]))
 
-       :else
-       [:span (tr "exp.motion-styles.none")])]))
-
-(mf/defc layer-menu*
-  "Version of the layer menu: core's, and the style row under it."
+(mf/defc measures-menu*
+  "Version of the measures menu: core's, and the style section under it."
   [{:keys [ids]}]
   [:*
    [:> kitchen/next*]
-   [:> style-row* {:ids ids}]])
+   [:> style-section* {:ids ids}]])
 
 ;; ---- Assets sidebar
 
@@ -182,13 +188,13 @@
            (dom/stop-propagation event)
            (st/emit! (events/delete-style (:id style)))))]
 
-    [:div {:style item-style
+    [:div {:class (stl/css :asset-list-item)
            :title (get-summary (:entries style))
            :on-click on-click
            :data-testid "exp-motion-style"}
-     [:span (:name style)]
+     [:span {:class (stl/css :item-name)} (:name style)]
      (when is-local
-       [:span
+       [:div {:class (stl/css :actions)}
         [:> icon-button* {:variant "ghost"
                           :aria-label (tr "exp.motion-styles.add-entry")
                           :on-click on-add-entry
