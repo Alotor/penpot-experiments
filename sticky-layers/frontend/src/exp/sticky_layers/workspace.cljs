@@ -7,13 +7,17 @@
 (ns exp.sticky-layers.workspace
   "Sticky layers: under core's constraints of the selected layers, which
   edge they stick to in the viewer, if any, and how far from it."
+  (:require-macros [app.main.style :as stl])
   (:require
    [app.common.math :as mth]
    [app.kitchen.runtime :as kitchen]
    [app.main.data.workspace.shapes :as dwsh]
    [app.main.refs :as refs]
    [app.main.store :as st]
-   [app.util.dom :as dom]
+   [app.main.ui.components.title-bar :refer [title-bar*]]
+   [app.main.ui.ds.controls.numeric-input :refer [numeric-input*]]
+   [app.main.ui.ds.controls.select :refer [select*]]
+   [app.main.ui.ds.foundations.assets.icon :as i]
    [app.util.i18n :refer [tr]]
    [rumext.v2 :as mf]))
 
@@ -43,27 +47,6 @@
   (let [values (into #{} (map attr) shapes)]
     (if (= 1 (count values)) (first values) :mixed)))
 
-(def ^:private section-style
-  #js {:display "grid"
-       :gridTemplateColumns "1fr 1fr"
-       :gap "var(--sp-xs) var(--sp-s)"
-       :padding "var(--sp-s) var(--sp-m)"
-       :color "var(--color-foreground-secondary)"
-       :fontSize "var(--font-size-s)"})
-
-(def ^:private title-style
-  #js {:gridColumn "1 / -1"
-       :color "var(--color-foreground-primary)"
-       :textTransform "uppercase"})
-
-(def ^:private input-style
-  #js {:padding "var(--sp-xxs) var(--sp-xs)"
-       :borderRadius "var(--sp-xs)"
-       :border "1px solid var(--color-background-quaternary)"
-       :background "var(--color-background-tertiary)"
-       :color "var(--color-foreground-primary)"
-       :fontSize "var(--font-size-s)"})
-
 (mf/defc sticky-section*
   {::mf/private true}
   [{:keys [ids]}]
@@ -72,46 +55,56 @@
         edge    (get-common shapes :exp.sticky-layers/edge)
         offset  (get-common shapes :exp.sticky-layers/offset)
 
+        options
+        (mf/with-memo []
+          [{:id "none" :label (tr "exp.sticky-layers.none")}
+           {:id "top" :label (tr "exp.sticky-layers.top")}
+           {:id "bottom" :label (tr "exp.sticky-layers.bottom")}])
+
         on-edge-change
         (mf/use-fn
          (mf/deps ids)
-         (fn [event]
-           (let [value (dom/get-target-val event)
-                 edge  (when (contains? #{"top" "bottom"} value) (keyword value))]
+         (fn [value]
+           (let [edge (when (contains? #{"top" "bottom"} value) (keyword value))]
              (st/emit! (dwsh/update-shapes ids #(set-edge % edge))))))
 
-        on-offset-blur
+        on-offset-change
         (mf/use-fn
          (mf/deps ids)
-         (fn [event]
-           (let [value (js/parseFloat (dom/get-target-val event))]
-             (when-not (js/isNaN value)
-               (st/emit! (dwsh/update-shapes ids #(set-offset % (mth/clamp value 0 10000))))))))]
+         (fn [value]
+           (when (number? value)
+             (st/emit! (dwsh/update-shapes ids #(set-offset % (mth/clamp value 0 10000)))))))]
 
-    [:section {:style section-style :data-testid "exp-sticky-layers"}
-     [:span {:style title-style} (tr "exp.sticky-layers.title")]
-     [:select {:style input-style
-               :aria-label (tr "exp.sticky-layers.edge")
-               ;; a new selection refreshes the field
-               :key (str ids edge)
-               :default-value (if (keyword? edge) (if (= :mixed edge) "mixed" (name edge)) "none")
-               :on-change on-edge-change}
-      (when (= :mixed edge)
-        [:option {:value "mixed" :disabled true} (tr "exp.sticky-layers.mixed")])
-      [:option {:value "none"} (tr "exp.sticky-layers.none")]
-      [:option {:value "top"} (tr "exp.sticky-layers.top")]
-      [:option {:value "bottom"} (tr "exp.sticky-layers.bottom")]]
-     (when (contains? #{:top :bottom} edge)
-       [:input {:style input-style
-                :key (str ids offset)
-                :type "number"
-                :min 0
-                :aria-label (tr "exp.sticky-layers.offset")
-                :title (tr "exp.sticky-layers.offset")
-                :placeholder (when (= :mixed offset) (tr "exp.sticky-layers.mixed"))
-                :default-value (if (number? offset) offset (when (nil? offset) 0))
-                :on-blur on-offset-blur
-                :on-key-down #(when (= "Enter" (.-key %)) (dom/blur! (dom/get-target %)))}])]))
+    [:section {:class (stl/css :element-set)
+               :aria-label (tr "exp.sticky-layers.title")
+               :data-testid "exp-sticky-layers"}
+     [:div {:class (stl/css :element-title)}
+      [:> title-bar* {:collapsable false
+                      :title (tr "exp.sticky-layers.title")
+                      :class (stl/css :title)}]]
+     [:div {:class (stl/css :element-set-content)}
+      [:div {:class (stl/css :control)}
+       (if (= :mixed edge)
+         [:> select* {:key (str ids edge)
+                      :options options
+                      :placeholder (tr "exp.sticky-layers.mixed")
+                      :aria-label (tr "exp.sticky-layers.edge")
+                      :on-change on-edge-change}]
+         [:> select* {;; a new selection refreshes the field
+                      :key (str ids edge)
+                      :options options
+                      :default-selected (if (keyword? edge) (name edge) "none")
+                      :aria-label (tr "exp.sticky-layers.edge")
+                      :on-change on-edge-change}])]
+      (when (contains? #{:top :bottom} edge)
+        [:div {:class (stl/css :control)}
+         [:> numeric-input* {:icon (if (= :top edge) i/text-top i/text-bottom)
+                             :property (tr "exp.sticky-layers.offset")
+                             :placeholder (if (= :mixed offset) (tr "exp.sticky-layers.mixed") "--")
+                             :min 0
+                             :max 10000
+                             :value (if (number? offset) offset (when (nil? offset) 0))
+                             :on-change on-offset-change}]])]]))
 
 (mf/defc constraints-menu*
   "Core's constraints, and whether the layers stick in the viewer."

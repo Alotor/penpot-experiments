@@ -1,0 +1,72 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Copyright (c) KALEIDOS SUBSIDIARY SL
+
+@use "ds/_borders.scss" as *;
+@use "ds/_sizes.scss" as *;
+@use "ds/typography.scss" as t;
+
+// Laid out as core's menus; a mark reads as a row of core's lists.
+.element-set {
+  margin: 0;
+}
+
+.element-set-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-xs);
+  max-inline-size: var(--options-width);
+  margin-block-end: var(--sp-s);
+}
+
+.marks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mark {
+  @include t.use-typography("body-small");
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-xs);
+  block-size: $sz-32;
+  padding-inline: var(--sp-s);
+  border-radius: $br-8;
+  background-color: var(--color-background-tertiary);
+  box-sizing: border-box;
+}
+
+.mark-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-foreground-primary);
+}
+
+.mark-info {
+  flex-shrink: 0;
+  color: var(--color-foreground-secondary);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: var(--grid-exception-input-width) var(--grid-exception-input-width);
+  gap: var(--sp-xs);
+}
+
+.control {
+  min-inline-size: 0;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-foreground-secondary);
+}

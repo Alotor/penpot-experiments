@@ -1,0 +1,82 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Copyright (c) KALEIDOS SUBSIDIARY SL
+
+@use "ds/_borders.scss" as *;
+@use "ds/_sizes.scss" as *;
+@use "ds/typography.scss" as t;
+@use "ds/_utils.scss" as *;
+
+// Under core's layers, with the header and the rows of its lists.
+.panel {
+  display: flex;
+  flex-direction: column;
+  max-block-size: 30%;
+  border-block-start: $b-1 solid var(--color-background-quaternary);
+}
+
+.bar {
+  margin: px2rem(6) var(--sp-m) 0 var(--sp-m);
+}
+
+.bar-title {
+  margin-block-end: var(--sp-s);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0 var(--sp-m) var(--sp-s);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs);
+  min-block-size: $sz-32;
+  border-radius: $br-8;
+
+  &:hover {
+    background-color: var(--color-background-quaternary);
+  }
+}
+
+.link {
+  @include t.use-typography("body-small");
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sp-xxs);
+  min-inline-size: 0;
+  padding: var(--sp-xs) var(--sp-s);
+  border: none;
+  background: none;
+  color: var(--color-foreground-primary);
+  text-align: start;
+  cursor: pointer;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.secondary {
+  color: var(--color-foreground-secondary);
+}
+
+.empty {
+  @include t.use-typography("body-small");
+
+  margin: 0;
+  padding: 0 var(--sp-m) var(--sp-s) calc(var(--sp-m) + var(--sp-s));
+  color: var(--color-foreground-secondary);
+}

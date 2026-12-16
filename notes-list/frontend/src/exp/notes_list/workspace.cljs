@@ -7,11 +7,13 @@
 (ns exp.notes-list.workspace
   "Notes list: under the layers, the layers of the page that have a
   shape note, with the note. Clicking one selects the layer."
+  (:require-macros [app.main.style :as stl])
   (:require
    [app.kitchen.runtime :as kitchen]
    [app.main.data.workspace.selection :as dws]
    [app.main.refs :as refs]
    [app.main.store :as st]
+   [app.main.ui.components.title-bar :refer [title-bar*]]
    [app.util.i18n :refer [tr]]
    [rumext.v2 :as mf]))
 
@@ -28,49 +30,27 @@
                  {:id (:id shape) :name (:name shape) :note note})))
        (sort-by (juxt :name :id))))
 
-(def ^:private panel-style
-  #js {:display "grid"
-       :gap "var(--sp-xs)"
-       :maxHeight "30%"
-       :overflowY "auto"
-       :padding "var(--sp-s) var(--sp-m)"
-       :borderTop "1px solid var(--color-background-quaternary)"})
-
-(def ^:private title-style
-  #js {:color "var(--color-foreground-primary)"
-       :fontSize "var(--font-size-s)"
-       :textTransform "uppercase"})
-
-(def ^:private item-style
-  #js {:display "grid"
-       :gap "var(--sp-xxs)"
-       :padding "var(--sp-xs)"
-       :borderRadius "var(--sp-xs)"
-       :background "none"
-       :border "none"
-       :textAlign "start"
-       :cursor "pointer"
-       :color "var(--color-foreground-secondary)"
-       :fontSize "var(--font-size-s)"})
-
-(def ^:private name-style
-  #js {:color "var(--color-foreground-primary)"})
-
 (mf/defc notes-panel*
   {::mf/private true}
   []
   (let [objects (mf/deref refs/workspace-page-objects)
         notes   (mf/with-memo [objects] (get-notes objects))]
-    [:section {:style panel-style :data-testid "exp-notes-list"}
-     [:span {:style title-style} (tr "exp.notes-list.title")]
+    [:section {:class (stl/css :panel)
+               :aria-label (tr "exp.notes-list.title")
+               :data-testid "exp-notes-list"}
+     [:div {:class (stl/css :bar)}
+      [:> title-bar* {:collapsable false
+                      :class (stl/css :bar-title)
+                      :title (tr "exp.notes-list.title")}]]
      (if (empty? notes)
-       [:span {:style item-style} (tr "exp.notes-list.empty")]
-       (for [{:keys [id name note]} notes]
-         [:button {:key (str id)
-                   :style item-style
-                   :on-click #(st/emit! (dws/select-shape id))}
-          [:span {:style name-style} name]
-          [:span note]]))]))
+       [:p {:class (stl/css :empty)} (tr "exp.notes-list.empty")]
+       [:ul {:class (stl/css :list)}
+        (for [{:keys [id name note]} notes]
+          [:li {:key (str id) :class (stl/css :row)}
+           [:button {:class (stl/css :link)
+                     :on-click #(st/emit! (dws/select-shape id))}
+            [:span {:class (stl/css :ellipsis)} name]
+            [:span {:class (stl/css :ellipsis :secondary)} note]]])])]))
 
 (mf/defc layers-toolbox*
   "Core's layers, and the notes of the page under them."

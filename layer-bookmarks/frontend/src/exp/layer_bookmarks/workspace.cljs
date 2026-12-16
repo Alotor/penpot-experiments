@@ -8,12 +8,16 @@
   "Layer bookmarks: under the layers, the page's bookmarked layers, a
   button that bookmarks the selected ones, and one per bookmark that
   removes it. Clicking a bookmark selects its layer."
+  (:require-macros [app.main.style :as stl])
   (:require
    [app.kitchen.runtime :as kitchen]
    [app.main.data.changes :as dch]
    [app.main.data.workspace.selection :as dws]
    [app.main.refs :as refs]
    [app.main.store :as st]
+   [app.main.ui.components.title-bar :refer [title-bar*]]
+   [app.main.ui.ds.buttons.icon-button :refer [icon-button*]]
+   [app.main.ui.ds.foundations.assets.icon :as i]
    [app.util.i18n :refer [tr]]
    [rumext.v2 :as mf]))
 
@@ -42,45 +46,6 @@
     :redo-changes (bookmark-changes :exp.layer-bookmarks/remove-bookmark page-id [id])
     :undo-changes (bookmark-changes :exp.layer-bookmarks/add-bookmark page-id [id])}))
 
-(def ^:private panel-style
-  #js {:display "grid"
-       :gap "var(--sp-xs)"
-       :maxHeight "30%"
-       :overflowY "auto"
-       :padding "var(--sp-s) var(--sp-m)"
-       :borderTop "1px solid var(--color-background-quaternary)"})
-
-(def ^:private header-style
-  #js {:display "flex"
-       :justifyContent "space-between"
-       :alignItems "center"
-       :color "var(--color-foreground-primary)"
-       :fontSize "var(--font-size-s)"
-       :textTransform "uppercase"})
-
-(def ^:private row-style
-  #js {:display "flex"
-       :justifyContent "space-between"
-       :alignItems "center"
-       :gap "var(--sp-xs)"})
-
-(def ^:private link-style
-  #js {:flex "1"
-       :padding "var(--sp-xs)"
-       :background "none"
-       :border "none"
-       :textAlign "start"
-       :cursor "pointer"
-       :color "var(--color-foreground-primary)"
-       :fontSize "var(--font-size-s)"})
-
-(def ^:private small-button-style
-  #js {:background "none"
-       :border "none"
-       :cursor "pointer"
-       :color "var(--color-foreground-secondary)"
-       :fontSize "var(--font-size-s)"})
-
 (mf/defc bookmarks-panel*
   {::mf/private true}
   []
@@ -90,25 +55,30 @@
         page-id  (:id page)
         ;; A bookmark of a deleted layer stays until removed, but isn't shown
         ids      (filter #(contains? objects %) (:exp.layer-bookmarks/bookmarks page))]
-    [:section {:style panel-style :data-testid "exp-layer-bookmarks"}
-     [:div {:style header-style}
-      [:span (tr "exp.layer-bookmarks.title")]
-      [:button {:style small-button-style
-                :disabled (empty? selected)
-                :on-click #(st/emit! (add-bookmarks page selected))}
-       (tr "exp.layer-bookmarks.add")]]
+    [:section {:class (stl/css :panel)
+               :aria-label (tr "exp.layer-bookmarks.title")
+               :data-testid "exp-layer-bookmarks"}
+     [:div {:class (stl/css :bar)}
+      [:> title-bar* {:collapsable false
+                      :class (stl/css :bar-title)
+                      :title (tr "exp.layer-bookmarks.title")}
+       [:> icon-button* {:variant "ghost"
+                         :aria-label (tr "exp.layer-bookmarks.add")
+                         :disabled (empty? selected)
+                         :on-click #(st/emit! (add-bookmarks page selected))
+                         :icon i/add}]]]
      (if (empty? ids)
-       [:span {:style small-button-style} (tr "exp.layer-bookmarks.empty")]
-       (for [id ids]
-         [:div {:key (str id) :style row-style}
-          [:button {:style link-style
-                    :on-click #(st/emit! (dws/select-shape id))}
-           (get-in objects [id :name])]
-          [:button {:style small-button-style
-                    :title (tr "exp.layer-bookmarks.remove")
-                    :aria-label (tr "exp.layer-bookmarks.remove")
-                    :on-click #(st/emit! (remove-bookmark page-id id))}
-           "×"]]))]))
+       [:p {:class (stl/css :empty)} (tr "exp.layer-bookmarks.empty")]
+       [:ul {:class (stl/css :list)}
+        (for [id ids]
+          [:li {:key (str id) :class (stl/css :row)}
+           [:button {:class (stl/css :link)
+                     :on-click #(st/emit! (dws/select-shape id))}
+            [:span {:class (stl/css :ellipsis)} (get-in objects [id :name])]]
+           [:> icon-button* {:variant "ghost"
+                             :aria-label (tr "exp.layer-bookmarks.remove")
+                             :on-click #(st/emit! (remove-bookmark page-id id))
+                             :icon i/remove}]])])]))
 
 (mf/defc layers-toolbox*
   "Core's layers, and the page's bookmarks under them."

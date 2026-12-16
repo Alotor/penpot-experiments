@@ -6,12 +6,10 @@
 
 (ns exp.text-on-path.menu
   "Text on path: the options of a text on a curve, and the context menu
-  entries that lay a text on a curve or take it off.
-
-  An experiment can't bring CSS modules yet: their class names come
-  from the path under `app/`, and an experiment's files live under
-  `exp/`. The options use inline styles, and the context menu entries
-  use the class names of core's context menu."
+  entries that lay a text on a curve or take it off. The context menu
+  entries use the class names of core's context menu, so they look as
+  core's do."
+  (:require-macros [app.main.style :as stl])
   (:require
    [app.common.data :as d]
    [app.common.math :as mth]
@@ -26,7 +24,6 @@
    [app.main.ui.ds.controls.radio-buttons :refer [radio-buttons*]]
    [app.main.ui.ds.foundations.assets.icon :as i]
    [app.util.i18n :refer [tr]]
-   [cuerdas.core :as str]
    [exp.text-on-path.types :as types]
    [exp.text-on-path.workspace :as workspace]
    [okulary.core :as l]
@@ -34,51 +31,6 @@
 
 (def ^:private guides-ref
   (l/derived :exp.text-on-path/guides refs/workspace-local))
-
-(defn- css
-  "The inline style `m`, as React takes it: rumext converts only literal
-  style maps."
-  [m]
-  (clj->js (update-keys m (comp str/camel name))))
-
-(def ^:private styles
-  (update-vals
-   {:content      {:display "flex"
-                   :flex-direction "column"
-                   :gap "var(--sp-s)"
-                   :margin-block-end "var(--sp-s)"}
-    :title        {:padding-inline-start "var(--sp-xxs)"
-                   :margin 0}
-    :actions      {:position "relative"
-                   :display "flex"
-                   :block-size "2rem"}
-    :add-options  {:position "absolute"
-                   :display "flex"
-                   :flex-direction "column"
-                   :gap "var(--sp-xs)"
-                   :inset-block-start "2rem"
-                   :inset-inline-end 0
-                   :inline-size "fit-content"
-                   :padding "var(--sp-xxs)"
-                   :border "2px solid var(--color-background-quaternary)"
-                   :border-radius "8px"
-                   :box-shadow "0 0 12px 0 var(--color-shadow-dark)"
-                   :z-index "var(--z-index-dropdown)"
-                   :background-color "var(--color-background-tertiary)"
-                   :color "var(--color-foreground-primary)"}
-    :add-option   {:padding "var(--sp-s)"
-                   :border "none"
-                   :border-radius "6px"
-                   :background "none"
-                   :color "var(--color-foreground-primary)"
-                   :white-space "nowrap"
-                   :text-align "start"
-                   :cursor "pointer"}
-    :options      {:display "grid"
-                   :grid-template-columns "repeat(8, 2rem)"
-                   :column-gap "var(--sp-xs)"}
-    :offset-input {:grid-column "span 3"}}
-   css))
 
 (defn- offset->percent
   [shape]
@@ -152,30 +104,30 @@
          (mf/deps id)
          #(st/emit! (workspace/detach-text-from-path id)))]
 
-    [:section {:style {:max-width "var(--options-width)"}
+    [:section {:class (stl/css :element-set)
                :aria-label (tr "exp.text-on-path.title")}
      [:> title-bar* {:collapsable has-path?
                      :collapsed (not open?)
                      :on-collapsed toggle-open
                      :title (tr "exp.text-on-path.title")}
       (when-not has-path?
-        [:div {:style (:actions styles)}
+        [:div {:class (stl/css :actions)}
          [:> icon-button* {:variant "ghost"
                            :aria-label (tr "exp.text-on-path.title")
                            :on-click toggle-dropdown
                            :icon i/add}]
          [:& dropdown {:show show-dropdown?
                        :on-close hide-dropdown}
-          [:div {:style (:add-options styles)}
-           [:button {:style (:add-option styles)
+          [:div {:class (stl/css :add-options)}
+           [:button {:class (stl/css :add-option)
                      :on-click on-put}
             (tr "exp.text-on-path.put")]
-           [:button {:style (:add-option styles)
+           [:button {:class (stl/css :add-option)
                      :on-click on-distort}
             (tr "exp.text-on-path.distort")]]]])]
      (when (and has-path? open?)
-       [:div {:style (:content styles)}
-        [:div {:style (:options styles)}
+       [:div {:class (stl/css :content)}
+        [:div {:class (stl/css :options)}
          [:> radio-buttons* {:name (str "text-path-show-" id)
                              :selected (when shown "show")
                              :allow-empty true
@@ -202,7 +154,7 @@
                                            :value "flip"
                                            :label (tr "exp.text-on-path.flip")
                                            :icon i/flip-vertical}]}]
-            [:div {:style (:offset-input styles)}
+            [:div {:class (stl/css :offset-input)}
              [:> numeric-input* {:property (tr "exp.text-on-path.start-offset")
                                  :icon i/percentage
                                  :placeholder "--"

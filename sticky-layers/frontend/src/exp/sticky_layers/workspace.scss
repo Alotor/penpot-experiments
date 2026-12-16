@@ -1,0 +1,25 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Copyright (c) KALEIDOS SUBSIDIARY SL
+
+// Laid out as core's measures: two controls on the sidebar's input grid.
+.element-set {
+  margin: 0;
+}
+
+.title {
+  padding-inline-start: var(--sp-xxs);
+}
+
+.element-set-content {
+  display: grid;
+  grid-template-columns: var(--grid-exception-input-width) var(--grid-exception-input-width);
+  gap: var(--sp-xs);
+  margin-block-end: var(--sp-s);
+}
+
+.control {
+  min-inline-size: 0;
+}

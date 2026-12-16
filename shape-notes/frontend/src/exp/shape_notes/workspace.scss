@@ -1,0 +1,52 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Copyright (c) KALEIDOS SUBSIDIARY SL
+
+@use "ds/_borders.scss" as *;
+@use "ds/_sizes.scss" as *;
+@use "ds/typography.scss" as t;
+
+// The DS has no text area yet: this one takes the look of its input.
+.element-set {
+  margin: 0;
+}
+
+.title {
+  padding-inline-start: var(--sp-xxs);
+}
+
+.element-set-content {
+  max-inline-size: var(--options-width);
+  margin-block-end: var(--sp-s);
+}
+
+.textarea {
+  @include t.use-typography("body-small");
+
+  display: block;
+  inline-size: 100%;
+  min-block-size: $sz-64;
+  padding: var(--sp-s);
+  border: none;
+  border-radius: $br-8;
+  outline: $b-1 solid transparent;
+  background-color: var(--color-background-tertiary);
+  color: var(--color-foreground-primary);
+  box-sizing: border-box;
+  resize: vertical;
+
+  &::placeholder {
+    color: var(--color-foreground-secondary);
+  }
+
+  &:hover {
+    background-color: var(--color-background-quaternary);
+  }
+
+  &:focus-visible {
+    outline-color: var(--color-accent-primary);
+    background-color: var(--color-background-primary);
+  }
+}

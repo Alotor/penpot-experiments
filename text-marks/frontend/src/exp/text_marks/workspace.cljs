@@ -9,12 +9,18 @@
   or a note. While text is selected in the new text editor, a role menu
   and a note field apply to the selection. The old editor isn't
   supported."
+  (:require-macros [app.main.style :as stl])
   (:require
    [app.common.types.text :as txt]
    [app.kitchen.runtime :as kitchen]
    [app.main.data.workspace.texts :as dwt]
    [app.main.features :as features]
    [app.main.store :as st]
+   [app.main.ui.components.title-bar :refer [title-bar*]]
+   [app.main.ui.ds.controls.input :refer [input*]]
+   [app.main.ui.ds.controls.select :refer [select*]]
+   [app.main.ui.ds.foundations.typography :as t]
+   [app.main.ui.ds.foundations.typography.text :refer [text*]]
    [app.render-wasm.api :as wasm.api]
    [app.util.dom :as dom]
    [app.util.i18n :refer [tr]]
@@ -64,36 +70,19 @@
   (when-let [{:keys [shape-id content]} (wasm.api/apply-styles-to-selection update-span)]
     (st/emit! (dwt/update-text-shape-content shape-id content))))
 
-(def ^:private section-style
-  #js {:display "grid"
-       :gap "var(--sp-xs)"
-       :padding "var(--sp-s) var(--sp-m)"
-       :borderTop "1px solid var(--color-background-quaternary)"
-       :color "var(--color-foreground-secondary)"
-       :fontSize "var(--font-size-s)"})
-
-(def ^:private title-style
-  #js {:color "var(--color-foreground-primary)"
-       :textTransform "uppercase"})
-
-(def ^:private text-style
-  #js {:color "var(--color-foreground-primary)"})
-
-(def ^:private field-style
-  #js {:padding "var(--sp-xxs) var(--sp-xs)"
-       :borderRadius "var(--sp-xs)"
-       :border "1px solid var(--color-background-quaternary)"
-       :background "var(--color-background-tertiary)"
-       :color "var(--color-foreground-primary)"
-       :fontSize "var(--font-size-s)"})
-
 (mf/defc selection-controls*
   {::mf/private true}
   []
-  (let [on-role-change
+  (let [options
+        (mf/with-memo []
+          (into [{:id "none" :label (tr "exp.text-marks.role")}]
+                (map (fn [role] {:id role :label (role-label role)}))
+                data/roles))
+
+        on-role-change
         (mf/use-fn
-         (fn [event]
-           (apply-to-selection (set-attr :exp.text-marks/role (dom/get-target-val event)))))
+         (fn [role]
+           (apply-to-selection (set-attr :exp.text-marks/role (when (not= role "none") role)))))
 
         on-note-key-down
         (mf/use-fn
@@ -102,42 +91,59 @@
              (dom/prevent-default event)
              (apply-to-selection (set-attr :exp.text-marks/note (str/trim (dom/get-target-val event))))
              (dom/set-value! (dom/get-target event) ""))))]
-    [:*
-     [:select {:style field-style
-               :aria-label (tr "exp.text-marks.role")
-               :default-value ""
-               :on-change on-role-change}
-      [:option {:value ""} (tr "exp.text-marks.role")]
-      (for [role data/roles]
-        [:option {:key role :value role} (role-label role)])]
-     [:input {:style field-style
-              :max-length data/max-note-length
-              :placeholder (tr "exp.text-marks.note")
-              :on-key-down on-note-key-down}]]))
+    [:div {:class (stl/css :controls)}
+     [:div {:class (stl/css :control)}
+      [:> select* {:options options
+                   :default-selected "none"
+                   :aria-label (tr "exp.text-marks.role")
+                   :on-change on-role-change}]]
+     [:div {:class (stl/css :control)}
+      [:> input* {:max-length data/max-note-length
+                  :placeholder (tr "exp.text-marks.note")
+                  :aria-label (tr "exp.text-marks.note")
+                  :on-key-down on-note-key-down}]]]))
+
+(mf/defc note*
+  {::mf/private true}
+  [{:keys [children]}]
+  [:> text* {:as "p"
+             :typography t/body-small
+             :class (stl/css :note)}
+   children])
 
 (mf/defc marks-section*
   {::mf/private true}
   [{:keys [shape]}]
   (let [marks    (mf/with-memo [shape] (get-marks (:content shape)))
         editor?  (features/active-feature? @st/state "text-editor-wasm/v1")
-        editing? (and editor? (= (:id shape) (wasm.api/text-editor-get-active-shape-id)))]
-    [:section {:style section-style :data-testid "exp-text-marks"}
-     [:span {:style title-style} (tr "exp.text-marks.title")]
-     (if (empty? marks)
-       [:span (tr "exp.text-marks.none")]
-       (for [[index {:keys [text role note]}] (map-indexed vector marks)]
-         [:div {:key index}
-          [:span {:style text-style} text]
-          (when role
-            [:span " · " (role-label role)])
-          (when note
-            [:span " · " note])]))
-     (cond
-       (not editor?)
-       [:span (tr "exp.text-marks.new-editor")]
+        editing? (and editor? (= (:id shape) (wasm.api/text-editor-get-active-shape-id)))
+        open*    (mf/use-state true)
+        open?    (deref open*)
+        toggle   (mf/use-fn #(swap! open* not))]
+    [:section {:class (stl/css :element-set)
+               :aria-label (tr "exp.text-marks.title")
+               :data-testid "exp-text-marks"}
+     [:div {:class (stl/css :element-title)}
+      [:> title-bar* {:collapsable true
+                      :collapsed (not open?)
+                      :on-collapsed toggle
+                      :title (tr "exp.text-marks.title")}]]
+     (when open?
+       [:div {:class (stl/css :element-set-content)}
+        (if (empty? marks)
+          [:> note* {} (tr "exp.text-marks.none")]
+          [:ul {:class (stl/css :marks)}
+           (for [[index {:keys [text role note]}] (map-indexed vector marks)]
+             [:li {:key index :class (stl/css :mark)}
+              [:span {:class (stl/css :mark-text)} text]
+              [:span {:class (stl/css :mark-info)}
+               (str/join " · " (remove nil? [(some-> role role-label) note]))]])])
+        (cond
+          (not editor?)
+          [:> note* {} (tr "exp.text-marks.new-editor")]
 
-       editing?
-       [:> selection-controls*])]))
+          editing?
+          [:> selection-controls*])])]))
 
 (mf/defc options*
   "Core's options of a text, and its marks."
