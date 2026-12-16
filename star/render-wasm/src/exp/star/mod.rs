@@ -676,9 +676,8 @@ mod tests {
 
     #[test]
     fn a_raster_export_draws_the_star() {
-        // Only star shapes take the star's versions: other tests keep
-        // core's way
-        crate::kitchen::set_active(1 << STAR);
+        // The active set is global: the guard keeps other tests out
+        let _guard = crate::kitchen::with_active(&[STAR]);
         let (pool, id) = pool_with_star();
         let mut resources = RenderResources::try_new_headless().expect("headless resources");
         let (png, _, _) = render_to_raster(&mut resources, &id, &pool, 1.0, RasterFormat::Png)
@@ -691,7 +690,7 @@ mod tests {
 
     #[test]
     fn an_svg_export_draws_the_star_outline() {
-        crate::kitchen::set_active(1 << STAR);
+        let _guard = crate::kitchen::with_active(&[STAR]);
         let (pool, id) = pool_with_star();
         let mut resources = RenderResources::try_new_headless().expect("headless resources");
         let svg =

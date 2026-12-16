@@ -38,12 +38,12 @@
   (let [option (second (workspace/get-options libraries file-id))]
     (t/is (= [library-id brand] (workspace/find-style libraries (:id option))))))
 
-(t/deftest the-filter-lists-each-experiment-asset-type
-  (kitchen/use-experiments {:shadow-presets :default :motion-styles :default})
+(t/deftest the-filter-lists-the-styles-after-core
+  (kitchen/use-experiments {:motion-styles :default})
   (try
-    ;; The first experiment in the registry wraps the others, so its
-    ;; entry comes last
-    (t/is (= ["all" "components" "colors" "typographies" "exp.motion-styles" "exp.shadow-presets"]
-             (mapv :id (assets/get-section-options identity))))
+    (let [ids (mapv :id (assets/get-section-options identity))]
+      ;; Other asset experiments in the build may add entries too
+      (t/is (= ["all" "components" "colors" "typographies"] (subvec ids 0 4)))
+      (t/is (some #{workspace/section-id} ids)))
     (finally
       (kitchen/use-experiments nil))))
