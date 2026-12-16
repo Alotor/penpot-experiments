@@ -10,6 +10,7 @@
   descending. Core always lists them by last change, newest first. The
   `remember` variant keeps the chosen order in local storage;
   `per-visit` starts each visit with core's order."
+  (:require-macros [app.main.style :as stl])
   (:require
    [app.common.data :as d]
    [app.kitchen.runtime :as kitchen]
@@ -92,11 +93,7 @@
     [:> tooltip* {:content label :id tooltip-id}
      [:> button* {:variant "ghost"
                   :aria-labelledby tooltip-id
-                  :style {:display "grid"
-                          :place-content "center"
-                          :padding "0"
-                          :inline-size "32px"
-                          :block-size "32px"}
+                  :class (stl/css :direction)
                   :data-testid "file-sort-direction"
                   :on-click on-click}
       [:> direction-icon* {:direction direction}]]]))
@@ -107,15 +104,10 @@
   (let [options [{:id "modified" :label (tr "exp.file-sort.modified")}
                  {:id "name" :label (tr "exp.file-sort.name")}
                  {:id "created" :label (tr "exp.file-sort.created")}]]
-    [:div {:style {:display "flex"
-                   :align-items "center"
-                   :justify-content "flex-end"
-                   :gap "var(--sp-s)"
-                   :padding "var(--sp-m) var(--sp-l) 0"
-                   :color "var(--color-foreground-secondary)"}
+    [:div {:class (stl/css :sort-menu)
            :data-testid "file-sort-menu"}
      [:span {:id "file-sort-label"} (tr "exp.file-sort.sort-by")]
-     [:div {:style {:inline-size "160px"}}
+     [:div {:class (stl/css :order)}
       [:> select* {:options options
                    :aria-labelledby "file-sort-label"
                    :default-selected (name order)
@@ -164,13 +156,11 @@
            (update-sort #(update % :direction {:asc :desc :desc :asc}))))]
 
     (if (and (= origin :files) (> (count files) 1))
-      [:div {:style {:display "flex"
-                     :flex-direction "column"
-                     :block-size "100%"}}
+      [:div {:class (stl/css :sorted)}
        [:> sort-menu* {:order order
                        :direction direction
                        :on-order-change on-order-change
                        :on-direction-change on-direction-change}]
-       [:div {:style {:flex "1" :min-block-size "0"}}
+       [:div {:class (stl/css :grid)}
         [:> kitchen/next* {:files sorted}]]]
       [:> kitchen/next*])))

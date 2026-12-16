@@ -8,6 +8,7 @@
   "Viewer board link: a button in the viewer header that copies a link
   to the board on screen. Core's share dialog always links to the first
   board."
+  (:require-macros [app.main.style :as stl])
   (:require
    [app.kitchen.runtime :as kitchen]
    [app.main.data.clipboard :as dclp]
@@ -49,10 +50,7 @@
          (fn []
            (dclp/copy-text (get-board-url router route index) show-copied)))]
 
-    [:div {:style {:display "flex"
-                   :align-items "center"
-                   :justify-content "flex-end"
-                   :gap "var(--sp-s)"}}
+    [:div {:class (stl/css :options)}
      (when (some? index)
        [:> icon-button* {:variant "ghost"
                          :aria-label (tr "exp.viewer-board-link.copy-link")

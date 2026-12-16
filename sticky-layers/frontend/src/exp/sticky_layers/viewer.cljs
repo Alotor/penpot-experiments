@@ -10,6 +10,7 @@
   which moves as the view scrolls so the layer stays at its edge while
   its board shows. The WASM viewer isn't covered: there sticky layers
   scroll as any other."
+  (:require-macros [app.main.style :as stl])
   (:require
    [app.kitchen.runtime :as kitchen]
    [app.util.dom :as dom]
@@ -18,21 +19,6 @@
 
 (def contribution
   {})
-
-(def ^:private layer-class
-  "exp-sticky-layers-layer")
-
-;; The layer above the board lets the pointer through but on the
-;; shapes it draws, so the board's hotspots under it still work.
-(def ^:private layer-css
-  (str "." layer-class ", ." layer-class " svg {pointer-events: none}"
-       " ." layer-class " svg g {pointer-events: auto}"))
-
-(def ^:private layer-style
-  #js {:position "absolute"
-       :inset "0"
-       :zIndex "2"
-       :willChange "transform"})
 
 (defn- get-view
   "The element of the viewer that scrolls."
@@ -90,7 +76,7 @@
           (.removeEventListener js/document "scroll" schedule options)
           (.removeEventListener js/window "resize" schedule options))))
 
-    [:div {:ref layer-ref :class layer-class :style layer-style}
+    [:div {:ref layer-ref :class (stl/css :layer)}
      [:> kitchen/next* {:page page :frame frame}]]))
 
 (mf/defc viewport-svg*
@@ -104,7 +90,6 @@
       [:> kitchen/next*]
       (let [objects (logic/hide-layers (:objects page) sticky-ids)]
         [:*
-         [:style layer-css]
          [:> kitchen/next* {:page (assoc page :objects objects)}]
          (for [id sticky-ids
                :let [layer (get (:objects page) id)]]

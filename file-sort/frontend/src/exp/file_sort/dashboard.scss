@@ -1,0 +1,39 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Copyright (c) KALEIDOS SUBSIDIARY SL
+
+@use "ds/_sizes.scss" as *;
+
+.sorted {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+
+.grid {
+  flex: 1;
+  min-block-size: 0;
+}
+
+.sort-menu {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-s);
+  padding: var(--sp-m) var(--sp-l) 0;
+  color: var(--color-foreground-secondary);
+}
+
+.order {
+  inline-size: $sz-160;
+}
+
+.direction {
+  display: grid;
+  place-content: center;
+  padding: 0;
+  inline-size: $sz-32;
+  block-size: $sz-32;
+}
