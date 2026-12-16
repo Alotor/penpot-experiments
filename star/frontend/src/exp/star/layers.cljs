@@ -7,18 +7,18 @@
 (ns exp.star.layers
   "Stars in the layers and the history."
   (:require
+   [app.common.types.component :as ctk]
    [app.util.i18n :refer [tr]]
    [exp.star.data :as data]
    [exp.star.tool :as tool]))
 
 (defn get-shape-icon
-  "Version of `app.util.shape-icon/get-shape-icon`, which gives no icon
-  for a type it doesn't know."
+  "Version of `app.util.shape-icon/get-shape-icon`, which gives the
+  path icon to a type it doesn't know."
   [{:keys [next]} shape]
-  (let [result (next shape)]
-    (if (and (nil? result) (data/star? shape))
-      tool/icon
-      result)))
+  (if (and (data/star? shape) (not (ctk/instance-head? shape)))
+    tool/icon
+    (next shape)))
 
 (defn entry-type->message
   "Version of `app.main.ui.workspace.sidebar.history/entry-type->message`,

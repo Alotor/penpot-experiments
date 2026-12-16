@@ -41,7 +41,10 @@
     (t/is (= "crown" (usi/get-shape-icon star)))
     (finally
       (kitchen/use-experiments nil)))
-  (t/is (= "rectangle" (layers/get-shape-icon {:next (constantly "rectangle")} {:type :rect}))))
+  (t/is (= "rectangle" (layers/get-shape-icon {:next (constantly "rectangle")} {:type :rect})))
+  ;; A star that heads a component shows core's component icon
+  (t/is (= "component" (layers/get-shape-icon {:next (constantly "component")}
+                                              (assoc star :component-root true :main-instance true :component-id (random-uuid))))))
 
 (t/deftest the-workspace-shortcuts-gain-the-star-tool
   (let [given (atom nil)

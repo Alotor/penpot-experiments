@@ -71,7 +71,7 @@ overrides:
     hash: "64218283ee75dbae015b74bac58d5138977556bb1545824f5f79f16157331726"
   - target: app.util.shape-icon/get-shape-icon
     with: exp.star.layers/get-shape-icon
-    hash: "c65214a1f7684ba141fd2a4965605771d5d5328a5f7c4f62eea19d21064c12fc"
+    hash: "9a8748411740babb9b67b82c16c8f9865ee2f3c6c885cc426c91189c08eb0a79"
   - target: app.main.ui.workspace.sidebar.history/entry-type->message
     with: exp.star.layers/entry-type->message
     hash: "3e050e883a7a3d5413f95a0c3eff6420c9792526b9eb9a88318b59b9a0d870c8"
