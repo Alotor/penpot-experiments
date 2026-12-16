@@ -53,7 +53,13 @@
   transform: translateX(-50%);
 }
 
+.sidebar-item {
+  position: relative;
+}
+
+// Inside the item's padding, on the line of the thread's number.
 .sidebar-label {
-  padding-inline-start: var(--sp-m);
-  margin-block-end: var(--sp-s);
+  position: absolute;
+  inset-block-start: var(--sp-xl);
+  inset-inline-end: var(--sp-xl);
 }

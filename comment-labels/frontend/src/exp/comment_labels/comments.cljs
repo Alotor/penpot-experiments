@@ -89,11 +89,14 @@
         [:> label-chip* {:label label}]])]))
 
 (mf/defc comment-sidebar-thread-item*
-  "Core's item of a thread in the comments sidebar, with its label."
+  "Core's item of a thread in the comments sidebar, with its label at the
+  top right, next to the thread's number. The item draws its divider as
+  its own bottom border, so the label goes over it, not after it."
   [{:keys [item]}]
   (let [label (get (mf/deref ref:labels) (:id item))]
-    [:*
-     [:> kitchen/next*]
-     (when (some? label)
+    (if (some? label)
+      [:div {:class (stl/css :sidebar-item)}
+       [:> kitchen/next*]
        [:div {:class (stl/css :sidebar-label)}
-        [:> label-chip* {:label label}]])]))
+        [:> label-chip* {:label label}]]]
+      [:> kitchen/next*])))
