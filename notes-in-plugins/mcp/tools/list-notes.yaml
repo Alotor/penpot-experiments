@@ -1,0 +1,8 @@
+name: notes-in-plugins-list-notes
+description: >-
+  Lists the layers of the current Penpot page that have a note, with the
+  layer's id, its name and the note. Designers write notes on layers to
+  give instructions; read them before changing a design. The "Notes in
+  plugins" experiment must be active for the file.
+code: |
+  return penpot.experiments.notesInPlugins.list();

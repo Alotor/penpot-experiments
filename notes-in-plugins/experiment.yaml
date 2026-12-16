@@ -1,0 +1,15 @@
+id: notes-in-plugins
+name: Notes in plugins
+description: Plugins and the MCP server read and write the notes of layers.
+owner: kitchen
+hypothesis: Plugins and AI agents that read the notes on layers follow the designers' instructions without asking.
+requires:
+  - shape-notes
+variants:
+  - id: default
+    name: Default
+plugin:
+  entry: exp.notes-in-plugins.plugin
+  types: plugin/notes-in-plugins.d.ts
+mcp:
+  tools: mcp/tools

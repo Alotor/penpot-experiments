@@ -1,0 +1,19 @@
+name: notes-in-plugins-set-note
+description: >-
+  Writes the note of a layer of the current Penpot page; a blank note
+  removes it. The "Notes in plugins" experiment must be active for the
+  file.
+params:
+  shapeId:
+    type: string
+    description: The id of the layer.
+  note:
+    type: string
+    description: The note, at most 2000 characters.
+code: |
+  const shape = penpot.currentPage.getShapeById(args.shapeId);
+  if (!shape) {
+    throw new Error(`No layer ${args.shapeId} on the current page`);
+  }
+  shape.experiments.notesInPlugins.note = args.note;
+  return { shapeId: args.shapeId, note: shape.experiments.notesInPlugins.note };
