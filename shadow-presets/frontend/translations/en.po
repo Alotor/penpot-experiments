@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.shadow-presets.section"
+msgstr "Shadow presets"
+
+msgid "exp.shadow-presets.use"
+msgstr "Use a preset"
+
+msgid "exp.shadow-presets.none"
+msgstr "No shadow presets"
+
+msgid "exp.shadow-presets.missing"
+msgstr "Missing preset"
+
+msgid "exp.shadow-presets.detach"
+msgstr "Detach preset"
+
+msgid "exp.shadow-presets.save"
+msgstr "Save as preset"
+
+msgid "exp.shadow-presets.delete"
+msgstr "Delete preset"
+
+msgid "exp.shadow-presets.default-name"
+msgstr "Shadow %s"

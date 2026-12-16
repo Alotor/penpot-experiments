@@ -1,0 +1,23 @@
+id: shadow-presets
+name: Shadow presets
+description: Save a shape's shadows as a named preset, share it through a library, and keep the shapes that use it in sync.
+owner: kitchen
+hypothesis: Teams that copy the same shadows from shape to shape would rather keep them as a library asset that updates every shape at once.
+variants:
+  - id: default
+    name: Default
+common:
+  data: exp.shadow-presets.data
+frontend:
+  entries:
+    workspace: exp.shadow-presets.workspace
+overrides:
+  - target: app.main.ui.workspace.sidebar.options.menus.shadow/shadow-menu*
+    with: exp.shadow-presets.workspace/shadow-menu*
+    hash: "b4399b7ff7f3948583e038cb573d4e7ba61095e95cb620a46cf7d10b237c5a6c"
+  - target: app.main.ui.workspace.sidebar.assets/get-section-options
+    with: exp.shadow-presets.workspace/get-section-options
+    hash: "cb129858f68d6e37ee3f63098f28b23951692d134d1eb2d5843ddfd20e743633"
+  - target: app.main.ui.workspace.sidebar.assets.file-library/file-library-content*
+    with: exp.shadow-presets.workspace/file-library-content*
+    hash: "75feb1fbb1f2a90aeffe7f859eea4d1d052a028419847fd97692b31c2374dba9"
