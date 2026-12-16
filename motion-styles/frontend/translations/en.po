@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.motion-styles.section"
+msgstr "Motion styles"
+
+msgid "exp.motion-styles.use"
+msgstr "Use a motion style"
+
+msgid "exp.motion-styles.none"
+msgstr "No motion styles"
+
+msgid "exp.motion-styles.missing"
+msgstr "Missing style"
+
+msgid "exp.motion-styles.detach"
+msgstr "Detach motion style"
+
+msgid "exp.motion-styles.add"
+msgstr "Add motion style"
+
+msgid "exp.motion-styles.add-entry"
+msgstr "Add an entry"
+
+msgid "exp.motion-styles.delete"
+msgstr "Delete motion style"
+
+msgid "exp.motion-styles.default-name"
+msgstr "Motion %s"
+
+msgid "exp.motion-styles.summary"
+msgstr "%s entries, %s ms"
