@@ -323,15 +323,15 @@ mod tests {
         assert_eq!(None, get_steps(&shape, &fills[..1]));
     }
 
-    /// A 2 by 1 PNG: an opaque white pixel, then a transparent one.
-    fn half_transparent_png() -> Vec<u8> {
+    /// A 2 by 1 PNG: the pixel at `opaque` white, the other transparent.
+    fn half_transparent_png(opaque: f32) -> Vec<u8> {
         let mut surface = skia::surfaces::raster_n32_premul((2, 1)).unwrap();
         surface.canvas().clear(skia::Color::TRANSPARENT);
         let mut paint = skia::Paint::default();
         paint.set_color(skia::Color::WHITE);
         surface
             .canvas()
-            .draw_rect(skia::Rect::from_xywh(0.0, 0.0, 1.0, 1.0), &paint);
+            .draw_rect(skia::Rect::from_xywh(opaque, 0.0, 1.0, 1.0), &paint);
         surface
             .image_snapshot()
             .encode(None, skia::EncodedImageFormat::PNG, None)
@@ -343,22 +343,32 @@ mod tests {
     /// The two pixels of a raster export of a 2 by 1 rect with a red
     /// fill over the half-transparent image, the red fill with `flags`.
     fn export(flags: u8) -> (skia::Color, skia::Color) {
-        let image_id = Uuid::new_v4();
+        export_over(&[0.0], flags)
+    }
+
+    /// The two pixels of a raster export of a 2 by 1 rect with a red
+    /// fill, with `flags`, over a half-transparent image for each pixel
+    /// in `opaque`.
+    fn export_over(opaque: &[f32], flags: u8) -> (skia::Color, skia::Color) {
         let mut resources = RenderResources::try_new_headless().unwrap();
-        resources
-            .images
-            .add(image_id, false, &half_transparent_png())
-            .unwrap();
+        let mut fills = vec![solid(skia::Color::RED)];
+        for pixel in opaque {
+            let image_id = Uuid::new_v4();
+            resources
+                .images
+                .add(image_id, false, &half_transparent_png(*pixel))
+                .unwrap();
+            fills.push(image(image_id));
+        }
+        let mut flags = vec![flags];
+        flags.resize(fills.len(), 0);
         let mut pool = crate::state::ShapesPool::new();
         pool.initialize(1);
         let id = Uuid::new_v4();
         let shape = pool.add_shape(id);
         shape.set_shape_type(Type::Rect(Default::default()));
         shape.set_selrect(0.0, 0.0, 2.0, 1.0);
-        shape.set_fills_with_kitchen_flags(
-            vec![solid(skia::Color::RED), image(image_id)],
-            vec![flags, 0],
-        );
+        shape.set_fills_with_kitchen_flags(fills, flags);
         let _guard = crate::kitchen::with_active(&[crate::kitchen::installed::IMAGE_ONLY_FILLS]);
         let (png, _, _) = crate::render::raster::render_to_raster(
             &mut resources,
@@ -379,6 +389,14 @@ mod tests {
         let (image, empty) = export(IMAGE_ONLY);
         assert_eq!(skia::Color::RED, image);
         assert_eq!(0, empty.a());
+    }
+
+    #[test]
+    fn every_image_fill_adds_to_where_the_fill_paints() {
+        // One image is opaque on the left pixel, the other on the right
+        let (left, right) = export_over(&[0.0, 1.0], IMAGE_ONLY);
+        assert_eq!(skia::Color::RED, left);
+        assert_eq!(skia::Color::RED, right);
     }
 
     #[test]
