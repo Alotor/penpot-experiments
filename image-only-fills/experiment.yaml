@@ -33,7 +33,7 @@ overrides:
     hash: "e83fa4b1cc82fa81c004386b97dee669ab781621b6f554b5191f9dd2ce8028e2"
   - target: app.main.ui.workspace.sidebar.options.menus.fill/fill-menu*
     with: exp.image-only-fills.workspace/fill-menu*
-    hash: "1743f39849f9cf1cec276d7a792336971e4c1e1261d321986c2bce050b32258d"
+    hash: "5656f0441f3dd7797b5401827cd0232c57ca2ff5ae65887e8f3712c37771866e"
   - target: app.main.ui.workspace.sidebar.options.rows.color-row/color-row*
     with: exp.image-only-fills.workspace/color-row*
     hash: "6542395cbebf4a1cdbf052ef54d455c087436eed94a98dcaafaa0965368f5317"

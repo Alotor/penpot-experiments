@@ -15,7 +15,7 @@ frontend:
 overrides:
   - target: app.main.ui.workspace.sidebar.options.menus.constraints/constraints-menu*
     with: exp.sticky-layers.workspace/constraints-menu*
-    hash: "b94e7139974b1aa9e66db55c395c97d89a44344253790a0052933caa757ff161"
+    hash: "e286ab6cfa42791faef798989725fc0846dc54a86ec34dbaeb8807474ad60ce9"
   - target: app.main.ui.viewer.interactions/viewport-svg*
     with: exp.sticky-layers.viewer/viewport-svg*
     hash: "d595ee1bb6d60547ea12ac7e31922bd9adbefefd7a576750e3a1e46f697b1f99"
