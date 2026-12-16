@@ -11,6 +11,7 @@
   `:exp.star/ratio` the radius of its inner corners as a share of the
   outer one."
   (:require
+   [app.common.math :as mth]
    [app.common.schema :as sm]))
 
 (def min-points 3)
@@ -30,7 +31,12 @@
 (def contribution
   {:shape-types {:exp.star/star {:schema [:map {:title "StarAttrs"}
                                           [:exp.star/points schema:points]
-                                          [:exp.star/ratio schema:ratio]]}}
+                                          [:exp.star/ratio schema:ratio]]
+                                 ;; A star edits and rotates as a rect, without
+                                 ;; its corner radius
+                                 :editable-attrs (fn [editable]
+                                                   (disj (:rect editable) :r1 :r2 :r3 :r4))
+                                 :read-mode (fn [read-mode] (:rect read-mode))}}
    :shape-attrs {:exp.star/points {:schema schema:points
                                    :sync-group :geometry-group}
                  :exp.star/ratio {:schema schema:ratio
@@ -47,6 +53,14 @@
 (defn get-ratio
   [shape]
   (get shape :exp.star/ratio default-ratio))
+
+(defn set-attr
+  "Sets the star attribute `attr` of `shape` to `value`, kept within its
+  bounds: points are whole."
+  [shape attr value]
+  (case attr
+    :exp.star/points (assoc shape attr (-> (mth/round value) (max min-points) (min max-points)))
+    :exp.star/ratio  (assoc shape attr (-> value (max min-ratio) (min max-ratio)))))
 
 (defn as-rect
   "Returns the star `shape` typed as a rect, for core's code that picks

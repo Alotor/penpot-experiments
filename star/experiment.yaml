@@ -33,3 +33,24 @@ overrides:
   - target: app.main.render/shape-wrapper-factory
     with: exp.star.render/shape-wrapper-factory
     hash: "bc979512b1fbc585687ceefb026c45e3bfcccfcb9c00031f94d01e71d4335e85"
+  - target: app.main.ui.workspace.top-toolbar/tool-label
+    with: exp.star.toolbar/tool-label
+    hash: "f517a2f022bb9affbc9290816b4febc729c494c919b280422bacacf3f7d46bd5"
+  - target: app.main.ui.workspace.top-toolbar/group-tool*
+    with: exp.star.toolbar/group-tool*
+    hash: "8e366fb540f48466857082a6a48e1ad62b163c54d85e0edf6752f4590cde8b44"
+  - target: app.main.data.shortcuts/push-shortcuts
+    with: exp.star.shortcuts/push-shortcuts
+    hash: "f31b73370199dcb66d85c1fa1688290defb64415daa986a0399b0885612d0fa3"
+  - target: app.main.ui.workspace.sidebar.options.menus.measures/type->options
+    with: exp.star.measures/type->options
+    hash: "eb04b909b1e7f5eb6fc28f30f048bb7eb9e0407c426d7b26f6c1f4b7b5d16008"
+  - target: app.main.ui.workspace.sidebar.options/single-shape-options*
+    with: exp.star.workspace/single-shape-options*
+    hash: "64218283ee75dbae015b74bac58d5138977556bb1545824f5f79f16157331726"
+  - target: app.util.shape-icon/get-shape-icon
+    with: exp.star.layers/get-shape-icon
+    hash: "c65214a1f7684ba141fd2a4965605771d5d5328a5f7c4f62eea19d21064c12fc"
+  - target: app.main.ui.workspace.sidebar.history/entry-type->message
+    with: exp.star.layers/entry-type->message
+    hash: "3e050e883a7a3d5413f95a0c3eff6420c9792526b9eb9a88318b59b9a0d870c8"

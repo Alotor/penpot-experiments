@@ -1,0 +1,25 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.star.tool"
+msgstr "Star (%s)"
+
+msgid "exp.star.shortcut"
+msgstr "Star"
+
+msgid "exp.star.title"
+msgstr "Star"
+
+msgid "exp.star.points"
+msgstr "Points"
+
+msgid "exp.star.ratio"
+msgstr "Inner ratio"
+
+msgid "exp.star.history.single"
+msgstr "star"
+
+msgid "exp.star.history.multiple"
+msgstr "stars"
