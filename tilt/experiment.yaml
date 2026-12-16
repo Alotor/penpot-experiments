@@ -34,6 +34,6 @@ overrides:
   - target: shapes.rs::Shape::calculate_extrect_uncached
     with: crate::exp::tilt::calculate_extrect_uncached
     hash: "ad8294c62ce8c7d507ec4d0fe4204fd957433ab891f28d5b64d168d879bc9817"
-  - target: app.main.ui.workspace.sidebar.options.menus.layer/layer-menu*
-    with: exp.tilt.workspace/layer-menu*
-    hash: "130cbc9263f5e7b868956f6076e6b043c852699917c300ae17b27c817f4a1eb1"
+  - target: app.main.ui.workspace.sidebar.options.menus.measures/measures-menu*
+    with: exp.tilt.workspace/measures-menu*
+    hash: "48ecfce38a232ad2a06808831530173be531f0ad9f265566877c56ce2bb19f50"

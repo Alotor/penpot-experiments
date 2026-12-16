@@ -5,45 +5,19 @@
 ;; Copyright (c) KALEIDOS SUBSIDIARY SL
 
 (ns exp.tilt.workspace
-  "3D tilt: after the layer options of one shape, its tilt, and for a
+  "3D tilt: under the measures of one shape, its tilt, and for a
   board, the perspective its layers show with."
+  (:require-macros [app.main.style :as stl])
   (:require
    [app.kitchen.runtime :as kitchen]
    [app.main.data.workspace.shapes :as dwsh]
-   [app.main.refs :as refs]
    [app.main.store :as st]
+   [app.main.ui.components.title-bar :refer [title-bar*]]
+   [app.main.ui.ds.controls.numeric-input :refer [numeric-input*]]
+   [app.main.ui.ds.foundations.assets.icon :as i]
    [app.util.i18n :refer [tr]]
    [exp.tilt.data :as data]
    [rumext.v2 :as mf]))
-
-(def ^:private section-style
-  #js {:display "grid"
-       :gridTemplateColumns "repeat(3, minmax(0, 1fr))"
-       :gap "var(--sp-xs) var(--sp-s)"
-       :padding "var(--sp-s) var(--sp-m)"
-       :color "var(--color-foreground-secondary)"
-       :fontSize "var(--font-size-s)"})
-
-(def ^:private title-style
-  #js {:gridColumn "1 / -1"
-       :color "var(--color-foreground-primary)"
-       :textTransform "uppercase"})
-
-(def ^:private field-style
-  #js {:display "grid"
-       :gap "var(--sp-xxs)"
-       :minWidth 0})
-
-(def ^:private input-style
-  #js {:width "100%"
-       :minWidth 0
-       :boxSizing "border-box"
-       :padding "var(--sp-xxs) var(--sp-xs)"
-       :borderRadius "var(--sp-xs)"
-       :border "1px solid var(--color-background-quaternary)"
-       :background "var(--color-background-tertiary)"
-       :color "var(--color-foreground-primary)"
-       :fontSize "var(--font-size-s)"})
 
 (defn set-tilt
   "Sets the `key` of the tilt of the shapes `ids` to `value`."
@@ -63,60 +37,75 @@
                           (assoc shape :exp.tilt/perspective perspective)
                           (dissoc shape :exp.tilt/perspective)))))
 
-(mf/defc number-field*
+(mf/defc number-input*
   {::mf/private true}
-  [{:keys [label value on-change test-id]}]
-  (let [on-blur (mf/use-fn
-                 (mf/deps value on-change)
-                 (fn [event]
-                   (let [number (js/parseFloat (.. event -target -value))]
-                     (when (and (not (js/isNaN number)) (not= number value))
-                       (on-change number)))))]
-    [:label {:style field-style}
-     label
-     [:input {:style input-style
-              :type "number"
-              :key (str value)
-              :default-value (str value)
-              :data-testid test-id
-              :on-blur on-blur
-              :on-key-down (fn [event]
-                             (when (= "Enter" (.-key event))
-                               (.blur (.-target event))))}]]))
+  [{:keys [icon label value min max on-change test-id]}]
+  (let [on-change (mf/use-fn
+                   (mf/deps on-change)
+                   (fn [number]
+                     (when (number? number)
+                       (on-change number))))]
+    [:div {:class (stl/css :input)
+           :data-testid test-id}
+     [:> numeric-input* {:icon icon
+                         :property label
+                         :placeholder "--"
+                         :min min
+                         :max max
+                         :value value
+                         :on-change on-change}]]))
 
 (mf/defc tilt-section*
   {::mf/private true}
   [{:keys [shape]}]
   (let [id     (:id shape)
         tilt   (:exp.tilt/tilt shape)
-        on-key (fn [key] #(st/emit! (set-tilt [id] key %)))]
-    [:div {:style section-style}
-     [:div {:style title-style} (tr "exp.tilt.title")]
-     [:> number-field* {:label (tr "exp.tilt.rotate-x")
-                        :value (:rotate-x tilt 0)
-                        :test-id "exp-tilt-rotate-x"
-                        :on-change (on-key :rotate-x)}]
-     [:> number-field* {:label (tr "exp.tilt.rotate-y")
-                        :value (:rotate-y tilt 0)
-                        :test-id "exp-tilt-rotate-y"
-                        :on-change (on-key :rotate-y)}]
-     [:> number-field* {:label (tr "exp.tilt.z")
-                        :value (:z tilt 0)
-                        :test-id "exp-tilt-z"
-                        :on-change (on-key :z)}]
-     (when (= :frame (:type shape))
-       [:> number-field* {:label (tr "exp.tilt.perspective")
-                          :value (:exp.tilt/perspective shape 0)
-                          :test-id "exp-tilt-perspective"
-                          :on-change #(st/emit! (set-perspective [id] %))}])]))
+        on-key (fn [key] #(st/emit! (set-tilt [id] key %)))
+        open*  (mf/use-state true)
+        open?  (deref open*)
+        toggle (mf/use-fn #(swap! open* not))]
+    [:section {:class (stl/css :element-set)
+               :aria-label (tr "exp.tilt.title")}
+     [:div {:class (stl/css :element-title)}
+      [:> title-bar* {:collapsable true
+                      :collapsed (not open?)
+                      :on-collapsed toggle
+                      :title (tr "exp.tilt.title")}]]
+     (when open?
+       [:div {:class (stl/css :element-set-content)}
+        [:> number-input* {:icon i/character-x
+                           :label (tr "exp.tilt.rotate-x")
+                           :value (:rotate-x tilt 0)
+                           :min (- data/max-angle)
+                           :max data/max-angle
+                           :test-id "exp-tilt-rotate-x"
+                           :on-change (on-key :rotate-x)}]
+        [:> number-input* {:icon i/character-y
+                           :label (tr "exp.tilt.rotate-y")
+                           :value (:rotate-y tilt 0)
+                           :min (- data/max-angle)
+                           :max data/max-angle
+                           :test-id "exp-tilt-rotate-y"
+                           :on-change (on-key :rotate-y)}]
+        [:> number-input* {:icon i/character-z
+                           :label (tr "exp.tilt.z")
+                           :value (:z tilt 0)
+                           :min (- data/max-depth)
+                           :max data/max-depth
+                           :test-id "exp-tilt-z"
+                           :on-change (on-key :z)}]
+        (when (= :frame (:type shape))
+          [:> number-input* {:icon i/character-p
+                             :label (tr "exp.tilt.perspective")
+                             :value (:exp.tilt/perspective shape 0)
+                             :min 0
+                             :test-id "exp-tilt-perspective"
+                             :on-change #(st/emit! (set-perspective [id] %))}])])]))
 
-(mf/defc layer-menu*
-  "Core's layer options, and the tilt of one shape."
-  [{:keys [ids]}]
-  (let [id        (when (= 1 (count ids)) (first ids))
-        shape-ref (mf/with-memo [id]
-                    (refs/object-by-id id))
-        shape     (mf/deref shape-ref)]
+(mf/defc measures-menu*
+  "Core's measures, and the tilt of one shape."
+  [{:keys [shapes]}]
+  (let [shape (when (= 1 (count shapes)) (first shapes))]
     [:*
      [:> kitchen/next*]
      (when (some? shape)

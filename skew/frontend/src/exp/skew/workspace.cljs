@@ -7,38 +7,17 @@
 (ns exp.skew.workspace
   "Skew: under the measures of one rectangle, ellipse, board or image,
   its angles along each axis."
+  (:require-macros [app.main.style :as stl])
   (:require
    [app.kitchen.runtime :as kitchen]
    [app.main.data.workspace.shapes :as dwsh]
    [app.main.store :as st]
+   [app.main.ui.components.title-bar :refer [title-bar*]]
+   [app.main.ui.ds.controls.numeric-input :refer [numeric-input*]]
+   [app.main.ui.ds.foundations.assets.icon :as i]
    [app.util.i18n :refer [tr]]
    [exp.skew.data :as data]
    [rumext.v2 :as mf]))
-
-(def ^:private section-style
-  #js {:display "grid"
-       :gridTemplateColumns "1fr 1fr"
-       :gap "var(--sp-xs) var(--sp-s)"
-       :padding "var(--sp-s) var(--sp-m)"
-       :color "var(--color-foreground-secondary)"
-       :fontSize "var(--font-size-s)"})
-
-(def ^:private title-style
-  #js {:gridColumn "1 / -1"
-       :color "var(--color-foreground-primary)"
-       :textTransform "uppercase"})
-
-(def ^:private field-style
-  #js {:display "grid"
-       :gap "var(--sp-xxs)"})
-
-(def ^:private input-style
-  #js {:padding "var(--sp-xxs) var(--sp-xs)"
-       :borderRadius "var(--sp-xs)"
-       :border "1px solid var(--color-background-quaternary)"
-       :background "var(--color-background-tertiary)"
-       :color "var(--color-foreground-primary)"
-       :fontSize "var(--font-size-s)"})
 
 (defn- set-angle
   [id axis angle]
@@ -48,36 +27,45 @@
                                     (assoc shape :exp.skew/skew skew)
                                     (dissoc shape :exp.skew/skew))))))
 
-(mf/defc angle-field*
+(mf/defc angle-input*
   {::mf/private true}
-  [{:keys [id axis label value]}]
-  (let [on-blur (mf/use-fn
-                 (mf/deps id axis value)
-                 (fn [event]
-                   (let [angle (js/parseFloat (.. event -target -value))]
-                     (when (and (not (js/isNaN angle)) (not= angle value))
-                       (set-angle id axis angle)))))]
-    [:label {:style field-style}
-     label
-     [:input {:style input-style
-              :type "number"
-              :key (str value)
-              :default-value (str value)
-              :data-testid (str "exp-skew-" (name axis))
-              :on-blur on-blur
-              :on-key-down (fn [event]
-                             (when (= "Enter" (.-key event))
-                               (.blur (.-target event))))}]]))
+  [{:keys [id axis icon label value]}]
+  (let [on-change (mf/use-fn
+                   (mf/deps id axis)
+                   (fn [angle]
+                     (when (number? angle)
+                       (set-angle id axis angle))))]
+    [:div {:class (stl/css :input)
+           :data-testid (str "exp-skew-" (name axis))}
+     [:> numeric-input* {:icon icon
+                         :property label
+                         :placeholder "--"
+                         :min (- data/max-angle)
+                         :max data/max-angle
+                         :value value
+                         :on-change on-change}]]))
 
 (mf/defc skew-section*
   {::mf/private true}
   [{:keys [shape]}]
-  (let [id   (:id shape)
-        skew (:exp.skew/skew shape)]
-    [:div {:style section-style}
-     [:div {:style title-style} (tr "exp.skew.title")]
-     [:> angle-field* {:id id :axis :x :label (tr "exp.skew.x") :value (:x skew 0)}]
-     [:> angle-field* {:id id :axis :y :label (tr "exp.skew.y") :value (:y skew 0)}]]))
+  (let [id     (:id shape)
+        skew   (:exp.skew/skew shape)
+        open*  (mf/use-state true)
+        open?  (deref open*)
+        toggle (mf/use-fn #(swap! open* not))]
+    [:section {:class (stl/css :element-set)
+               :aria-label (tr "exp.skew.title")}
+     [:div {:class (stl/css :element-title)}
+      [:> title-bar* {:collapsable true
+                      :collapsed (not open?)
+                      :on-collapsed toggle
+                      :title (tr "exp.skew.title")}]]
+     (when open?
+       [:div {:class (stl/css :element-set-content)}
+        [:> angle-input* {:id id :axis :x :icon i/character-x
+                          :label (tr "exp.skew.x") :value (:x skew 0)}]
+        [:> angle-input* {:id id :axis :y :icon i/character-y
+                          :label (tr "exp.skew.y") :value (:y skew 0)}]])]))
 
 (mf/defc measures-menu*
   "Core's measures, and the angles of one shape skew applies to."
