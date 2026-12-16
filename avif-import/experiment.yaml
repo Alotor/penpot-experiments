@@ -1,0 +1,21 @@
+id: avif-import
+name: AVIF import
+description: Import AVIF images from the toolbar or by dropping them on the canvas.
+owner: kitchen
+hypothesis: Designers who get assets as AVIF import them without converting them first.
+variants:
+  - id: default
+    name: Default
+core-prerequisites:
+  - name: AVIF uploads
+    version: "2.21"
+    check:
+      defined: app.common.media/avif-image-types
+      holds: image/avif
+overrides:
+  - target: app.main.data.media/validate-file
+    with: exp.avif-import.media/validate-file
+    hash: "e15a74056b80ee799b1ff2509c96295b049b6c81725a96423c5277683937a2f4"
+  - target: app.main.ui.workspace.top-toolbar/image-upload-tool*
+    with: exp.avif-import.toolbar/image-upload-tool*
+    hash: "9b8b28ef728df67625a1143cd26cc7189784135ef2078ad270c3c5da57c11466"
