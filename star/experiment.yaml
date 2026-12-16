@@ -6,11 +6,32 @@ hypothesis: Designers who build stars from paths would rather draw one and keep 
 variants:
   - id: default
     name: Default
+renders: true
 common:
   data: exp.star.data
   fallbacks:
     - type: exp.star/star
       with: exp.star.path/to-path
+wasm:
+  shape-types:
+    - type: exp.star/star
+      data: crate::exp::star::Star
+  feeds:
+    - attr: exp.star/points
+      with: exp.star.wasm/feed-star
+    - attr: exp.star/ratio
+      with: exp.star.wasm/feed-star
+  opens:
+    - render.rs::vector
+    - render/svg/mod.rs::document
+    - render/vector.rs::TreeOpts
+    - render/vector.rs::VectorRenderer
+    - render/vector.rs::VectorRenderer::new
+    - render/vector.rs::silhouette_shape
+    - render/vector.rs::render_background_blur_image
+    - render/vector.rs::render_background_blur_backdrop
+    - render/svg/document.rs::SvgLayerCanvas
+    - render/svg/mod.rs::render_leaf
 overrides:
   - target: app.common.types.shape/get-minimal-shape
     with: exp.star.shape/get-minimal-shape
@@ -54,3 +75,51 @@ overrides:
   - target: app.main.ui.workspace.sidebar.history/entry-type->message
     with: exp.star.layers/entry-type->message
     hash: "3e050e883a7a3d5413f95a0c3eff6420c9792526b9eb9a88318b59b9a0d870c8"
+  - target: shapes.rs::Shape::get_skia_path
+    with: crate::exp::star::get_skia_path
+    hash: "ccb6c102f96b94280735759181474eed81a0e8ec8962ba3b1b4dd4b22c9b7122"
+  - target: shapes/shape_to_path.rs::Shape::to_path
+    with: crate::exp::star::to_path
+    hash: "4034ba97e3885af8875ef26dd7846f7e9b813cc063c8dd8d769f5548dd0b7718"
+  - target: render/fills.rs::clip_to_shape
+    with: crate::exp::star::fills_clip_to_shape
+    hash: "996618e1cae9053cf07928cacabf72d62ae31b776b2e8c253f3c20fd463799ed"
+  - target: render/fills.rs::draw_fill_to_surface
+    with: crate::exp::star::draw_fill_to_surface
+    hash: "172d4e5fa4082ae3b3640e83deb63774090986372377e801088ae280eab77818"
+  - target: render/fills.rs::draw_single_fill_to_surface
+    with: crate::exp::star::draw_single_fill_to_surface
+    hash: "6552e68f3a4cd367d9a9d2e7ac1f2e42a6a656e629d6aeb2722c8b370627e7f0"
+  - target: render/shadows.rs::render_shadow_paint
+    with: crate::exp::star::render_shadow_paint
+    hash: "5df3cd0ee881f05ce28df464e11dd91c80433109b2e79af3314fa1f2b9b4b5be"
+  - target: render/strokes.rs::draw_image_stroke_in_container
+    with: crate::exp::star::draw_image_stroke_in_container
+    hash: "3324e3881330aaa03b03d7f4234db6a0092c710045d444babf0c093927a6cc7d"
+  - target: render/strokes.rs::render_merged
+    with: crate::exp::star::render_merged
+    hash: "9951ac73770167f4611b586cee1c73927de5b4dc584b0ee31a92c5fcad6dd7de"
+  - target: render/strokes.rs::render_single_internal
+    with: crate::exp::star::render_single_internal
+    hash: "4a873115dea20d8b99c5c72c498060c1e8c16adcc1125361e36961a7a140a314"
+  - target: render/vector.rs::draw_shape_geometry
+    with: crate::exp::star::draw_shape_geometry
+    hash: "19928dfb4a79c67ecaaf519ed855f29df1e2d69fc8b2d708f2bfc8856aa92956"
+  - target: render/vector.rs::clip_to_shape
+    with: crate::exp::star::vector_clip_to_shape
+    hash: "fa586c3548db64abfbd879eb17af6deac53585ddf6965a3168fdfcc62fb39502"
+  - target: render/vector.rs::svg_stroke_shape_path
+    with: crate::exp::star::svg_stroke_shape_path
+    hash: "f417a0a7f621c15581a9f324c160af9d97be394902dc6adf36439e04f73b1b34"
+  - target: render/vector.rs::draw_stroke_geometry
+    with: crate::exp::star::draw_stroke_geometry
+    hash: "d88de6a86c0f07ef69d90e22c03a3352059d8f63b688118ba8a7e88c273099bc"
+  - target: render/vector.rs::render_tree_inner
+    with: crate::exp::star::render_tree_inner
+    hash: "5510e1fe3ee07898f6bc739da47d390aa3363c649d7c58f92cd2fc1e4c0a1710"
+  - target: render/svg/mod.rs::render_tree
+    with: crate::exp::star::svg_render_tree
+    hash: "57af2b8e0ed7fd3302079eeabbd6b2329254175e00bf11a39f97cffc580b1842"
+  - target: app.common.render-wasm.serializers/translate-shape-type
+    with: exp.star.wasm/translate-shape-type
+    hash: "80471d98387e15501375c4bfd4cbb639fee6a15d5ace7d243e47095317e05558"
