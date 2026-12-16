@@ -1,0 +1,35 @@
+id: comment-labels
+name: Comment labels
+description: Mark a new comment thread as a question or a to do.
+owner: kitchen
+hypothesis: Teams answer questions sooner when a comment thread says it holds one.
+variants:
+  - id: default
+    name: Default
+common:
+  data: exp.comment-labels.data
+backend:
+  entries: [exp.comment-labels.rpc]
+  migrations: backend/src/exp/comment_labels/migrations
+overrides:
+  - target: app.rpc.commands.comments/create-comment-thread
+    with: exp.comment-labels.rpc/create-comment-thread
+    hash: "ed9c980f90972452b17c0272ece0309f42b9c335f96033dfbbb2400f6ad25059"
+  - target: app.main.data.comments/retrieve-comment-threads
+    with: exp.comment-labels.events/retrieve-comment-threads
+    hash: "7bc5e3de6e97a1b3d03d29fe85018e6cb4c88fc7a3a854c9f86be2c772438d55"
+  - target: app.main.data.comments/created-thread-on-workspace
+    with: exp.comment-labels.events/created-thread-on-workspace
+    hash: "162e82764e184d30fe6514b5e148e16e4e841b2380858d363d89050263f088db"
+  - target: app.main.data.comments/created-thread-on-viewer
+    with: exp.comment-labels.events/created-thread-on-viewer
+    hash: "7878917f19c669f806cbcdc2c528cfaae385846848fcd21327f2a5d09c9990a5"
+  - target: app.main.ui.comments/comment-form-buttons*
+    with: exp.comment-labels.comments/comment-form-buttons*
+    hash: "26b34978b21690400b9aeda955eba60b67c087aa10d47f4b2bcb74410260b45f"
+  - target: app.main.ui.comments/comment-floating-thread-header*
+    with: exp.comment-labels.comments/comment-floating-thread-header*
+    hash: "00794728318b2bdcaa471790a344a8881436dc9a2e3c8d3cebbf13fa3021a3a8"
+  - target: app.main.ui.comments/comment-sidebar-thread-item*
+    with: exp.comment-labels.comments/comment-sidebar-thread-item*
+    hash: "149eaea222430e7dae621912c946011ed00b38710ce97c745e6dbf33e38b9d7c"

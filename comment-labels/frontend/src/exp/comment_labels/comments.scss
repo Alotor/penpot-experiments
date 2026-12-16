@@ -1,0 +1,59 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Copyright (c) KALEIDOS SUBSIDIARY SL
+
+@use "ds/_borders.scss" as *;
+@use "ds/typography.scss" as t;
+
+.picker {
+  display: flex;
+  gap: var(--sp-xs);
+  margin-block-start: var(--sp-s);
+}
+
+.option {
+  @include t.use-typography("body-small");
+
+  padding: var(--sp-xxs) var(--sp-s);
+  border: $b-1 solid var(--color-background-quaternary);
+  border-radius: $br-8;
+  background: none;
+  color: var(--color-foreground-secondary);
+  cursor: pointer;
+
+  &.selected {
+    border-color: var(--color-accent-primary);
+    color: var(--color-accent-primary);
+  }
+}
+
+.chip {
+  @include t.use-typography("body-small");
+
+  padding: 0 var(--sp-xs);
+  border-radius: $br-8;
+  background-color: var(--color-background-quaternary);
+  color: var(--color-foreground-primary);
+
+  &.question {
+    background-color: var(--color-accent-primary-muted);
+  }
+
+  &.to-do {
+    background-color: var(--color-accent-warning);
+    color: var(--color-background-primary);
+  }
+}
+
+.header-label {
+  position: absolute;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+}
+
+.sidebar-label {
+  padding-inline-start: var(--sp-m);
+  margin-block-end: var(--sp-s);
+}

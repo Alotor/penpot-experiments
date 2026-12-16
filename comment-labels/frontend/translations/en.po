@@ -1,0 +1,13 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.comment-labels.question"
+msgstr "Question"
+
+msgid "exp.comment-labels.to-do"
+msgstr "To do"
+
+msgid "exp.comment-labels.picker"
+msgstr "Label"
