@@ -1,0 +1,39 @@
+id: image-only-fills
+name: Fill only the image
+description: A colour or gradient fill can paint only the visible pixels of the layer's images, following their transparency.
+owner: kitchen
+hypothesis: Designers who tint icons and cut-out images would rather tick a box on a fill than mask a copy of the layer.
+variants:
+  - id: default
+    name: Default
+renders: true
+common:
+  data: exp.image-only-fills.data
+frontend:
+  entries:
+    workspace: exp.image-only-fills.workspace
+wasm:
+  opens:
+    - render.rs::vector
+    - render/vector.rs::VectorRenderer
+    - render/svg/mod.rs::document
+    - render/svg/document.rs::SvgLayerCanvas::capture_body
+    - render/svg/document.rs::SvgLayerCanvas::unique
+    - render/svg/document.rs::SvgLayerCanvas::open_group
+    - render/svg/document.rs::SvgLayerCanvas::close_group
+overrides:
+  - target: render/fills.rs::render
+    with: crate::exp::image_only_fills::render
+    hash: "17c03a2a03d0609e9a67d894b7eef8d7063d9054d95ae42b9875fe1c5b0fcba0"
+  - target: render/vector.rs::VectorRenderer::draw_fills
+    with: crate::exp::image_only_fills::draw_fills
+    hash: "38b786f55dc6858b985b6a74a7ecb9186950ec67a90b8f5c7280cbb9c74c955e"
+  - target: render/svg/images.rs::emit_fills
+    with: crate::exp::image_only_fills::emit_fills
+    hash: "e83fa4b1cc82fa81c004386b97dee669ab781621b6f554b5191f9dd2ce8028e2"
+  - target: app.main.ui.workspace.sidebar.options.menus.fill/fill-menu*
+    with: exp.image-only-fills.workspace/fill-menu*
+    hash: "1743f39849f9cf1cec276d7a792336971e4c1e1261d321986c2bce050b32258d"
+  - target: app.main.ui.workspace.sidebar.options.rows.color-row/color-row*
+    with: exp.image-only-fills.workspace/color-row*
+    hash: "6542395cbebf4a1cdbf052ef54d455c087436eed94a98dcaafaa0965368f5317"

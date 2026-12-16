@@ -1,0 +1,7 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+msgid "exp.image-only-fills.image-only"
+msgstr "Apply only to image content"
