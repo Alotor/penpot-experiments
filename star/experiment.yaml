@@ -1,0 +1,35 @@
+id: star
+name: Star primitive
+description: Draw stars, with as many points and as deep a cut as you like.
+owner: kitchen
+hypothesis: Designers who build stars from paths would rather draw one and keep its points editable.
+variants:
+  - id: default
+    name: Default
+common:
+  data: exp.star.data
+  fallbacks:
+    - type: exp.star/star
+      with: exp.star.path/to-path
+overrides:
+  - target: app.common.types.shape/get-minimal-shape
+    with: exp.star.shape/get-minimal-shape
+    hash: "0f347929c8b5c282d615e4c48d5f0e7c9047c9c0a563af9621cc9f8a01603bcc"
+  - target: app.common.types.path.shape-to-path/convert-to-path
+    with: exp.star.path/convert-to-path
+    hash: "43fd9d2eb12de42bf1ac340dd9443ff829760a260a0b068169b80dff812327d6"
+  - target: app.main.ui.shapes.rect/rect-shape
+    with: exp.star.render/rect-shape
+    hash: "5776c1f9783a3049d0ab0f99e7b0b84c66c8ba095896f31c5b3f881561edb666"
+  - target: app.main.ui.workspace.shapes/render-shape-content
+    with: exp.star.render/render-shape-content
+    hash: "31b93fbbe0807b64cefd642d919b60b5e27118462ebb71143a94b0ced6bc4129"
+  - target: app.main.ui.viewer.shapes/shape-container-factory
+    with: exp.star.render/viewer-shape-container-factory
+    hash: "914c65cd2efad22da17cd22f61916e4dc935bcc804015cc6dc63b88870e7a891"
+  - target: app.main.ui.inspect.render/shape-container-factory
+    with: exp.star.render/inspect-shape-container-factory
+    hash: "100a75edd759c53ef5e4ce810df8b9265ec60dcb3da92798eee9f104c67baa95"
+  - target: app.main.render/shape-wrapper-factory
+    with: exp.star.render/shape-wrapper-factory
+    hash: "bc979512b1fbc585687ceefb026c45e3bfcccfcb9c00031f94d01e71d4335e85"
